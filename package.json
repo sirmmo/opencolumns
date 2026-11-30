@@ -1,0 +1,26 @@
+{
+  "name": "opencolumns",
+  "version": "0.1.0",
+  "description": "An engine for games about editing the news under pressure: configured in game folders (GlassBox rules and event scripts), measured edition by edition, with the wire written by a language model.",
+  "type": "module",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://ingmmo.com/opencolumns/",
+  "repository": "github:sirmmo/opencolumns",
+  "exports": {
+    ".": "./src/index.js",
+    "./node": "./src/node.js",
+    "./browser": "./src/browser.js",
+    "./simulate": "./src/simulate.js",
+    "./wire": "./src/wire.js",
+    "./openrouter": "./src/openrouter.js",
+    "./generate": "./src/generate.js"
+  },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:relay": "cd relay && npm test",
+    "simulate": "node tools/simulate.mjs",
+    "check": "node tools/check.mjs",
+    "docs": "cd docs && node build.mjs"
+  }
+}

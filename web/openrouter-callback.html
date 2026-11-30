@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Connecting OpenRouter</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 17px/1.5 Georgia, serif; background: #f4efe4; color: #1c1a16; }
+  @media (prefers-color-scheme: dark) { body { background: #16140f; color: #ece5d6; } }
+  main { max-width: 26em; padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<main><p id="msg">Connecting…</p></main>
+<script>
+  // OpenRouter sends the player back here, in the popup the game opened, with ?code=…&state=….
+  // The code goes to the game (same origin only) and this window closes; the game exchanges it,
+  // with the verifier it kept, for the player's key. Nothing is stored here.
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var data = { type: 'opencolumns:openrouter', code: q.get('code'), state: q.get('state'), error: q.get('error') };
+    history.replaceState(null, '', location.pathname);
+    var sent = false;
+    try { if (window.opener) { window.opener.postMessage(data, location.origin); sent = true; } } catch (e) { /* severed */ }
+    try { var bc = new BroadcastChannel('opencolumns:openrouter'); bc.postMessage(data); bc.close(); sent = true; } catch (e) { /* none */ }
+    document.getElementById('msg').textContent = data.code
+      ? (sent ? 'Connected. You can close this window.' : 'Connected, but the game could not be told: close this window and try again.')
+      : 'The sign-in was cancelled. You can close this window.';
+    setTimeout(function () { window.close(); }, 400);
+  })();
+</script>
+</body>
+</html>
