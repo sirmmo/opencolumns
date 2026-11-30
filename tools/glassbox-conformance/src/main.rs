@@ -30,7 +30,11 @@ fn list(v: &[f64]) -> String {
 
 fn fmt(x: f64) -> String {
     if x.is_infinite() {
-        return if x > 0.0 { "\"inf\"".into() } else { "\"-inf\"".into() };
+        return if x > 0.0 {
+            "\"inf\"".into()
+        } else {
+            "\"-inf\"".into()
+        };
     }
     // Shortest round-trip form; JSON readers get the same double back.
     format!("{x:?}")
@@ -46,7 +50,13 @@ fn run(path: &str) -> String {
     let mut later: Vec<Vec<String>> = Vec::new();
     let mut steps = 1;
     for line in head.lines() {
-        let w: Vec<String> = line.split('#').next().unwrap().split_whitespace().map(str::to_string).collect();
+        let w: Vec<String> = line
+            .split('#')
+            .next()
+            .unwrap()
+            .split_whitespace()
+            .map(str::to_string)
+            .collect();
         if w.is_empty() {
             continue;
         }
@@ -72,7 +82,12 @@ fn run(path: &str) -> String {
                 rules.maps.push(d);
             }
             "resource" => {
-                let mut r = ResourceDef { id: w[1].clone(), scope: Scope::parse(&w[2]).unwrap(), reach: 6, private: false };
+                let mut r = ResourceDef {
+                    id: w[1].clone(),
+                    scope: Scope::parse(&w[2]).unwrap(),
+                    reach: 6,
+                    private: false,
+                };
                 let mut i = 3;
                 while i < w.len() {
                     match w[i].as_str() {
@@ -136,7 +151,13 @@ fn run(path: &str) -> String {
         let units: Vec<String> = s
             .units
             .iter()
-            .map(|u| format!("{{\"stock\":{},\"satisfaction\":{}}}", list(&u.stock), fmt(u.satisfaction)))
+            .map(|u| {
+                format!(
+                    "{{\"stock\":{},\"satisfaction\":{}}}",
+                    list(&u.stock),
+                    fmt(u.satisfaction)
+                )
+            })
             .collect();
         write!(
             t,
@@ -146,7 +167,12 @@ fn run(path: &str) -> String {
         .unwrap();
         ticks.push(t);
     }
-    let ids = |v: Vec<&str>| v.iter().map(|x| format!("{x:?}")).collect::<Vec<_>>().join(",");
+    let ids = |v: Vec<&str>| {
+        v.iter()
+            .map(|x| format!("{x:?}"))
+            .collect::<Vec<_>>()
+            .join(",")
+    };
     write!(
         out,
         "{{\"maps\":[{}],\"resources\":[{}],\"metrics\":[{}],\"warnings\":{},\"ticks\":[{}]}}",
@@ -161,10 +187,21 @@ fn run(path: &str) -> String {
 }
 
 fn main() {
+    // The scenarios in byte order of their names: a shell's glob sorts by the machine's locale,
+    // so the same command lists them differently on different machines.
+    let mut paths: Vec<String> = std::env::args().skip(1).collect();
+    paths.sort_by_key(|p| std::path::Path::new(p).file_name().map(|n| n.to_owned()));
     let mut parts = Vec::new();
-    for path in std::env::args().skip(1) {
-        let name = std::path::Path::new(&path).file_name().unwrap().to_string_lossy().to_string();
+    for path in paths {
+        let name = std::path::Path::new(&path)
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .to_string();
         parts.push(format!("{:?}:{}", name, run(&path)));
     }
-    println!("{{\"crate\":\"glassbox 0.1.0\",\"scenarios\":{{{}}}}}", parts.join(","));
+    println!(
+        "{{\"crate\":\"glassbox 0.1.0\",\"scenarios\":{{{}}}}}",
+        parts.join(",")
+    );
 }
