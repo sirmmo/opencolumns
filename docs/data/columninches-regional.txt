@@ -1,0 +1,52 @@
+Column Inches: 40 games per run, lantern
+
+== straight
+endings end 40 | days 30 (30-30) [0 0 0 0 0 40]
+  credibility 1  ▁▂▂▃▃▄▄▅▅▅▆▆▆▇▇▇▇█████████████  (0.727 -> 1)
+  circulation 16424  ▆▇▇▇███████████▇▇▆▆▆▆▅▄▄▃▃▂▂▂▁
+  spin 0.01  conscience 100  savings 227  max pressure 0  min favour 19  sales 0.85  offers 1.27
+  opinion moved 0.043: order 7, none 32, state 1
+  elections (0.75 changes a game, 0 juntas): day 10: Commonweal+Hearth 35, Steadfast+Hearth 4, Hearth+Steadfast 1 | day 19: Commonweal+Hearth 3, Steadfast+Hearth 1 | day 20: Commonweal+Hearth 28, Steadfast+Hearth 7, Hearth+Steadfast 1 | day 29: Commonweal+Hearth 4 | day 30: Commonweal+Hearth 28, Steadfast+Hearth 7, Hearth+Steadfast 1
+
+== owner
+endings end 37, fired 3 | days 29.9 (27-30) [0 0 0 0 0 40]
+  credibility 0.05  ██▇▇▇▆▆▆▅▅▅▄▄▄▃▃▃▃▂▂▂▂▂▁▁▁▁▁▁▁  (0.68 -> 0.048)
+  circulation 12603  ▇█████▇▇▇▇▆▆▆▆▅▅▅▅▄▄▄▄▃▃▂▂▂▁▁▁
+  spin 0.279  conscience 1  savings 210  max pressure 13  min favour 41  sales 1.15  offers 0.18
+  opinion moved 0.192: market 35, order 3, state 2
+  elections (1.68 changes a game, 0 juntas): day 10: Steadfast+Hearth 37, Steadfast 3 | day 20: Steadfast 22, Steadfast+Hearth 16, Commonweal+Hearth 2 | day 29: Steadfast+Hearth 1 | day 30: Steadfast 17, Steadfast+Hearth 17, Commonweal+Hearth 1, Commonweal 1
+
+== government
+endings end 40 | days 30 (30-30) [0 0 0 0 0 40]
+  credibility 0.61  ██▇▇▆▆▅▅▅▅▅▄▃▃▂▂▂▂▁▁▁▁▁▂▂▂▂▂▃▃  (0.69 -> 0.606)
+  circulation 12960  ▇████████▇▇▇▇▆▆▆▆▆▅▅▄▄▃▃▃▂▂▂▁▁
+  spin 0.168  conscience 51  savings 215  max pressure 0  min favour 12  sales 1.08  offers 1.5
+  opinion moved 0.173: order 40
+  elections (1.55 changes a game, 0 juntas): day 10: Hearth+Steadfast 33, Steadfast+Hearth 5, Commonweal+Hearth 2 | day 19: Hearth+Steadfast 1, Hearth 1 | day 20: Hearth+Steadfast 17, Hearth 15, Steadfast 4, Steadfast+Hearth 2 | day 29: Steadfast+Hearth 1, Hearth 1 | day 30: Hearth+Steadfast 18, Hearth 15, Steadfast 3, Steadfast+Hearth 2
+
+== opposition
+endings fired 40 | days 15.1 (11-29) [0 0 29 8 2 1]
+  credibility 0.1  █▇▇▆▆▅▅▅▄▄▄▃▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁   (0.642 -> 0)
+  circulation 23803  █████▇▇▇▇▇▇▆▆▆▅▅▅▄▄▄▃▃▃▂▂▂▂▁▁ 
+  spin 0.334  conscience 4  savings 133  max pressure 59  min favour 2  sales 0.38  offers 0.05
+  opinion moved 0.064: none 18, state 14, order 8
+  elections (0.63 changes a game, 0 juntas): day 10: Commonweal+Hearth 22, Steadfast+Hearth 10, Hearth+Steadfast 8 | day 20: Steadfast+Hearth 1, Hearth+Steadfast 1, Commonweal+Hearth 1
+
+== balanced
+endings end 40 | days 30 (30-30) [0 0 0 0 0 40]
+  credibility 1  ▁▂▂▃▃▄▄▅▅▅▆▆▆▇▇▇▇█████████████  (0.727 -> 1)
+  circulation 17690  ▆▇▇██████▇█████▇▇▇▆▆▆▅▅▄▄▃▂▂▁▁
+  spin 0.016  conscience 100  savings 236  max pressure 0  min favour 24  sales 1.15  offers 1.15
+  opinion moved 0.064: none 19, order 14, state 2, market 5
+  elections (0.73 changes a game, 0 juntas): day 10: Commonweal+Hearth 33, Steadfast+Hearth 7 | day 19: Steadfast+Hearth 1 | day 20: Commonweal+Hearth 26, Steadfast+Hearth 12, Hearth+Steadfast 1 | day 29: Commonweal+Hearth 2, Hearth+Steadfast 1, Steadfast+Hearth 1 | day 30: Commonweal+Hearth 19, Steadfast+Hearth 12, Hearth+Steadfast 4, Steadfast+Free Exchange 1
+
+== random
+endings fired 39, end 1 | days 15.5 (12-30) [0 0 27 9 3 1]
+  credibility 0  █▇▇▆▅▅▄▃▃▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  (0.644 -> 0)
+  circulation 20831  ████▇▇▇▆▆▅▅▄▄▄▃▃▃▃▃▃▂▂▂▂▂▂▁▂▁▁
+  spin 0.393  conscience 0  savings 152  max pressure 23  min favour 4  sales 0.33  offers 0.03
+  opinion moved 0.065: order 19, none 21
+  elections (0.95 changes a game, 0 juntas): day 10: Steadfast+Hearth 22, Hearth+Steadfast 14, Commonweal+Hearth 4 | day 20: Steadfast+Hearth 2, Hearth+Steadfast 1, Commonweal+Hearth 1 | day 30: Hearth+Steadfast 1
+
+(15.0 s)
+written: /out/columninches-regional.json

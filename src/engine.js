@@ -1265,7 +1265,7 @@ export function summary(C, st, seat) {
   for (const h of desk.history) if (govs[govs.length - 1] !== h.govName) govs.push(h.govName);
   return {
     cause: desk.over ? desk.over.cause : 'end',
-    day: st.day,
+    day: desk.over ? desk.over.day : st.day,     // an outlet whose game ended earlier: its last day
     paper: W.papers[desk.paper].name,
     owner: W.owners[desk.owner.id].name,
     gov: govName(W, st),

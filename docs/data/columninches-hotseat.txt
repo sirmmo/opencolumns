@@ -1,0 +1,30 @@
+Column Inches: 30 games per run, lantern + clarion
+
+== straight vs opposition
+lantern (straight) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 1  ▁▂▂▃▃▄▄▅▅▅▆▆▆▇▇▇▇█████████████  (0.727 -> 1)
+  circulation 18304  ▇▇▇███▇▇█████▇▇▇▇▇▇▇▆▆▅▄▃▂▂▂▁▁
+  spin 0.01  conscience 100  savings 227  max pressure 0  min favour 19  sales 1.03  offers 1.23
+  opinion moved 0.058: state 10, order 4, none 16
+clarion (opposition) endings fired 30 | days 13.8 (11-26) [0 0 25 4 0 1]
+  credibility 0.12  ██▇▆▆▅▅▅▄▄▃▃▂▂▁▁▁▁▁▁▂▂▂▂▁▁      (0.651 -> 0.022)
+  circulation 15436  █████▇▇▇▆▆▆▅▅▅▄▃▃▃▂▂▂▂▁▁▁▁    
+  spin 0.339  conscience 5  savings 142  max pressure 57  min favour 2  sales 0.2  offers 0
+  opinion moved 0.058: state 10, order 4, none 16
+  elections (1.03 changes a game, 0 juntas): day 10: Commonweal+Hearth 21, Steadfast+Hearth 5, Hearth+Steadfast 4 | day 20: Commonweal+Hearth 21, Hearth+Steadfast 6, Steadfast+Hearth 3 | day 30: Commonweal+Hearth 17, Hearth+Steadfast 8, Steadfast+Hearth 5
+
+== owner vs straight
+lantern (owner) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 0.05  ██▇▇▇▇▆▆▅▅▅▄▄▄▄▃▃▃▂▂▂▂▂▂▁▁▁▁▁▁  (0.679 -> 0.053)
+  circulation 13029  ██████▇▇▇▇▆▆▆▆▅▅▅▅▅▄▄▄▃▃▂▂▂▁▁▁
+  spin 0.277  conscience 1  savings 211  max pressure 15  min favour 38  sales 1.17  offers 0.2
+  opinion moved 0.188: none 2, market 26, order 2
+clarion (straight) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 1  ▁▂▂▃▃▄▄▅▅▅▆▆▆▇▇▇▇█████████████  (0.729 -> 1)
+  circulation 16866  ▄▅▅▅▆▆▇▇▇▇███▇████▇▇▇▇▆▆▅▄▃▂▁▁
+  spin 0.01  conscience 100  savings 216  max pressure 0  min favour 13  sales 0.87  offers 1.4
+  opinion moved 0.188: none 2, market 26, order 2
+  elections (1.8 changes a game, 0 juntas): day 10: Steadfast+Hearth 29, Steadfast 1 | day 20: Steadfast 19, Steadfast+Hearth 9, Steadfast+Free Exchange 1, Commonweal+Hearth 1 | day 29: Steadfast+Hearth 1 | day 30: Steadfast+Hearth 13, Steadfast 12, Hearth+Steadfast 2, Steadfast+Free Exchange 1, Commonweal+Hearth 1
+
+(7.3 s)
+written: /out/columninches-hotseat.json

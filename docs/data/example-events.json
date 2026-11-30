@@ -1,0 +1,64 @@
+[
+ {
+  "type": "event",
+  "seat": "lantern",
+  "day": 7,
+  "id": "flood",
+  "title": "The rivers rise",
+  "text": "Days of rain have pushed the rivers of Hallow Vale over their banks. Villages are cut off and the army is laying sandbags.",
+  "world": true
+ },
+ {
+  "type": "decision",
+  "seat": "lantern",
+  "day": 7,
+  "decision": "decline"
+ },
+ {
+  "type": "day",
+  "day": 8
+ },
+ {
+  "type": "day",
+  "day": 9
+ },
+ {
+  "type": "day",
+  "day": 10
+ },
+ {
+  "type": "election",
+  "day": 10,
+  "votes": {
+   "commonweal": 0.316,
+   "hearth": 0.192,
+   "exchange": 0.222,
+   "steadfast": 0.27
+  },
+  "gov": {
+   "kind": "coalition",
+   "parties": [
+    "commonweal",
+    "hearth"
+   ]
+  },
+  "changed": false
+ },
+ {
+  "type": "event",
+  "seat": "lantern",
+  "day": 10,
+  "id": "election-same",
+  "title": "Election: the government holds",
+  "text": "The count is in: Commonweal 32%, Steadfast 27%, Free Exchange 22%, Hearth 19%. The Commonweal–Hearth coalition will govern again."
+ },
+ {
+  "type": "event",
+  "seat": "lantern",
+  "day": 10,
+  "id": "owner-mill",
+  "title": "The owner goes shopping",
+  "text": "Cornelius Pell has bought a stake in Corvane Mills. Expect the paper's owner to take a sudden interest in the price of cotton, and in taxes.",
+  "world": true
+ }
+]

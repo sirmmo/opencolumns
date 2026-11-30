@@ -1,0 +1,155 @@
+{
+ "day": 10,
+ "seat": "lantern",
+ "paper": "lantern",
+ "owner": "pell",
+ "sales": {
+  "total": 42432,
+  "change": 1252,
+  "byRegion": {
+   "port-selden": 14382,
+   "saltreach": 4159,
+   "fennick": 5566,
+   "kessick": 5152,
+   "lisle": 4895,
+   "hallow-vale": 3535,
+   "the-marrows": 2346,
+   "oldwater": 2397
+  },
+  "byGroup": {
+   "dockworkers": 6630,
+   "students": 4081,
+   "shopkeepers": 5603,
+   "farmers": 4548,
+   "pensioners": 6176,
+   "officials": 4536,
+   "brokers": 4740,
+   "carers": 6118
+  }
+ },
+ "reach": {
+  "dockworkers": 0.442,
+  "students": 0.371,
+  "shopkeepers": 0.431,
+  "farmers": 0.379,
+  "pensioners": 0.386,
+  "officials": 0.504,
+  "brokers": 0.474,
+  "carers": 0.437
+ },
+ "cred": 0.893,
+ "favour": 65.267,
+ "pressure": 0,
+ "stage": 0,
+ "savings": 190,
+ "conscience": 100,
+ "edition": {
+  "stories": 7,
+  "spin": 0.004,
+  "lean": {
+   "econ": 0,
+   "soc": 0
+  },
+  "gov": 0,
+  "straight": 7,
+  "lead": "foreign",
+  "missed": 0,
+  "dullness": 0
+ },
+ "opinion": {
+  "mean": {
+   "econ": 0.012,
+   "soc": 0.021
+  },
+  "shift": {
+   "econ": 0.012,
+   "soc": 0.001
+  },
+  "groups": {
+   "dockworkers": {
+    "econ": -0.56,
+    "soc": 0.033
+   },
+   "students": {
+    "econ": -0.509,
+    "soc": -0.644
+   },
+   "shopkeepers": {
+    "econ": 0.549,
+    "soc": -0.066
+   },
+   "farmers": {
+    "econ": 0.186,
+    "soc": 0.526
+   },
+   "pensioners": {
+    "econ": 0.131,
+    "soc": 0.453
+   },
+   "officials": {
+    "econ": 0.222,
+    "soc": 0.282
+   },
+   "brokers": {
+    "econ": 0.676,
+    "soc": -0.383
+   },
+   "carers": {
+    "econ": -0.356,
+    "soc": -0.195
+   }
+  },
+  "mood": {
+   "dockworkers": 0.044,
+   "students": 0.044,
+   "shopkeepers": 0.044,
+   "farmers": 0.044,
+   "pensioners": 0.044,
+   "officials": 0.044,
+   "brokers": 0.044,
+   "carers": 0.044
+  }
+ },
+ "gov": {
+  "kind": "coalition",
+  "parties": [
+   "commonweal",
+   "hearth"
+  ],
+  "line": {
+   "econ": -0.524,
+   "soc": -0.053
+  }
+ },
+ "votes": {
+  "commonweal": 0.316,
+  "hearth": 0.192,
+  "exchange": 0.222,
+  "steadfast": 0.27
+ },
+ "election": {
+  "votes": {
+   "commonweal": 0.316,
+   "hearth": 0.192,
+   "exchange": 0.222,
+   "steadfast": 0.27
+  },
+  "gov": {
+   "kind": "coalition",
+   "parties": [
+    "commonweal",
+    "hearth"
+   ]
+  },
+  "changed": false
+ },
+ "events": [
+  "election-same",
+  "owner-mill"
+ ],
+ "metrics": {
+  "Editions": 1,
+  "TrustedPapers": 1
+ },
+ "over": null
+}
