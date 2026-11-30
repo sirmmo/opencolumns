@@ -9,6 +9,7 @@
 //   engine.print(st, { lead: { story: st.desks.lantern.wire[0].id, slant: 'straight' } });
 //   engine.nextDay(st);
 import * as E from './engine.js';
+import { govName } from './text.js';
 
 export { loadGame, GameError, buildWorld, checkContent } from './game.js';
 export { storyTools } from './story.js';
@@ -60,6 +61,7 @@ export function createEngine(game) {
     stageCap: (st) => E.stageCap(C, st),
     sameGovernment: E.sameGovernment,
     bestDecision: (st, seat) => E.bestDecision(C, st, seat),
+    govName: (st) => govName(game.world, st),
     fill: (st, text, extra, seat) => E.fill(C, st, E.deskOf(st, seat), text, extra),
     summary: (st, seat) => E.summary(C, st, seat),
     ending: (st, seat) => E.ending(C, st, seat),
