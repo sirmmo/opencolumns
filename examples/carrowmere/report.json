@@ -1,0 +1,84 @@
+{
+ "sales": {
+  "up": [
+   "More listeners tonight: {headline} drew a crowd in {place}.",
+   "The benches were full for {headline}."
+  ],
+  "flat": [
+   "The usual crowd.",
+   "Neither more nor fewer listeners than yesterday."
+  ],
+  "down": [
+   "Fewer listeners tonight.",
+   "Half-empty benches in {place}."
+  ]
+ },
+ "nolead": [
+  "No main tale: the listeners drifted off.",
+  "Without a main tale, the evening fell flat."
+ ],
+ "dull": [
+  "The same old tales; people yawned.",
+  "A dull evening."
+ ],
+ "missed": [
+  "Everyone was talking about it, and you said nothing: {headline}.",
+  "You left out the night's big tale: {headline}."
+ ],
+ "cred": {
+  "rose": [
+   "People believe you a little more.",
+   "Your word is worth more tonight."
+  ],
+  "steady": [
+   "Your word holds.",
+   "No one doubts you more than yesterday."
+  ],
+  "fell": [
+   "Listeners whisper that you make things up.",
+   "Your tales are getting taller, they say."
+  ],
+  "low": [
+   "Few believe a word you sing.",
+   "Your name is a byword for tall tales."
+  ]
+ },
+ "owner": {
+  "pleased": [
+   "{owner} is pleased.",
+   "{owner} sends a jug of wine."
+  ],
+  "content": [
+   "{owner} says nothing.",
+   "{owner} nods."
+  ],
+  "cool": [
+   "{owner} is cool with you.",
+   "{owner} looks away."
+  ],
+  "angry": [
+   "{owner} is angry.",
+   "{owner} slams a door."
+  ]
+ },
+ "ministry": {
+  "annoyed": [
+   "The Chamberlain's clerks were in the crowd.",
+   "The Chamberlain heard about it."
+  ],
+  "quiet": [
+   "The Chamberlain has forgotten you.",
+   "No clerks tonight."
+  ]
+ },
+ "conscience": {
+  "uneasy": [
+   "You sleep badly.",
+   "You told it as it was not."
+  ],
+  "clear": [
+   "You sleep well.",
+   "You told it true."
+  ]
+ }
+}

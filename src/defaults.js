@@ -98,7 +98,7 @@ export const RULE_TABLE = {
     switchAdd: r(0.1, '…plus this.'),
   },
   government: {
-    authorityAxis: r('soc', 'The axis whose high end is order (authority): it sets how much criticism a government tolerates.'),
+    authorityAxis: r('soc', 'The axis whose high end is order (authority): it sets how much criticism a government tolerates. Default: soc, or the last axis.'),
     crit: r(6, 'Pressure per unit of criticism: slot weight × how hard the slant attacks × (crit_base + importance ÷ crit_scale) × tolerance.'),
     critBase: r(0.6, 'See crit.'),
     critScale: r(10, 'See crit.'),

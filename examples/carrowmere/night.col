@@ -1,0 +1,110 @@
+# What happens in Carrowmere at night: the patron, the Chamberlain, the council's elections, the
+# city's own news.
+
+event patron-frowns
+    phase patron
+    scope outlet
+    group patron
+    if warnings is 0
+    if favour less $warn
+    do warnings set 1
+    do mark warning
+    do raise patron-frowns
+end
+
+event patron-dismisses
+    phase patron
+    scope outlet
+    group patron
+    if warnings is 1
+    if favour less $sack
+    if sinceWarning atLeast $warn_gap
+    do raise patron-dismisses
+    do over dismissed
+end
+
+event chamberlain-calls
+    phase council
+    scope outlet
+    group chamberlain
+    if stepUp
+    if stage is 0
+    do stage add 1
+    do raise chamberlain-calls
+end
+
+event chamberlain-fines
+    phase council
+    scope outlet
+    group chamberlain
+    if stepUp
+    if stage is 1
+    do stage add 1
+    do savings add -$fine
+    do raise chamberlain-fines
+end
+
+event silenced
+    phase council
+    scope outlet
+    group chamberlain
+    if stepUp
+    if stage is 2
+    do stage add 1
+    do raise silenced
+    do over silenced
+end
+
+event chamberlain-relents
+    phase council
+    scope outlet
+    group chamberlain
+    if stepDown
+    do stage add -1
+end
+
+event election
+    phase politics
+    if gov not junta
+    if daysToElection is 0
+    do elect council-changes council-stays
+end
+
+event midsummer
+    phase world
+    once
+    if day atLeast 3
+    chance 0.3
+    do flag fair 3
+    do mood add 0.05
+    do raise midsummer
+end
+
+event sea-fog
+    phase world
+    scope place
+    if map Pop.dockhands atLeast 4
+    if noFlag fog
+    chance 0.15
+    do flag fog 2
+    do map Gossip add 2 radius 1
+    do raise sea-fog
+end
+
+event tolls-raised
+    phase world
+    once
+    if govLine purse greater 0.2
+    chance 0.2
+    do flag tolls 4
+    do push purse -0.05 groups dockhands
+    do raise tolls-raised
+end
+
+event broke
+    phase ends
+    scope outlet
+    if savings less 0
+    do raise broke
+    do over broke
+end

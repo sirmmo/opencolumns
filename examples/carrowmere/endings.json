@@ -1,0 +1,51 @@
+{
+ "title": [
+  {
+   "when": {
+    "cause": [
+     "end"
+    ]
+   },
+   "text": "The last evening of the season"
+  },
+  {
+   "when": {
+    "cause": [
+     "dismissed"
+    ]
+   },
+   "text": "Dismissed"
+  },
+  {
+   "when": {
+    "cause": [
+     "silenced"
+    ]
+   },
+   "text": "Silenced"
+  },
+  {
+   "when": {
+    "cause": [
+     "broke"
+    ]
+   },
+   "text": "Not a mark left"
+  }
+ ],
+ "country": [
+  {
+   "text": "Carrowmere ends the season under {gov}; its people leaned toward {shift}."
+  }
+ ],
+ "paper": [
+  {
+   "text": "{paper} had {circulation} listeners on its last evening."
+  }
+ ],
+ "you": [
+  {
+   "text": "You ended with {savings} silver marks and a conscience of your own."
+  }
+ ]
+}

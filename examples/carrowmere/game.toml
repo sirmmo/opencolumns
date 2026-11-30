@@ -1,0 +1,287 @@
+# Carrowmere: an example OpenColumns world with no newspaper in it. In a walled city of the
+# fantasy kind, a town crier and a bard compete for listeners in four districts, between their
+# patrons and the Duke's council. The same engine, the same rules as Column Inches; other words.
+id = "carrowmere"
+name = "The Bells of Carrowmere"
+description = "A town crier and a bard tell the city's news in its squares and taverns."
+days = $days
+scripts = ["night.col", "city.gbx"]
+night = ["flags", "patron", "council", "politics", "world", "drift", "glassbox", "ends", "end"]
+
+[[phase]]
+id = "council"
+after_over = true
+
+[[phase]]
+id = "world"
+max = 1
+
+[content]
+stories = ["tales.json"]
+events = "events.json"
+lines = "report.json"
+endings = "endings.json"
+
+[words]
+outlet = "repertoire"
+outlets = "repertoires"
+edition = "evening's set"
+editions = "evenings"
+page = "set"
+story = "tale"
+stories = "tales"
+headline = "refrain"
+lede = "first verse"
+slant = "telling"
+wire = "rumour mill"
+circulation = "listeners"
+readers = "listeners"
+editor = "teller"
+owner = "patron"
+government = "council"
+ministry = "the Chamberlain"
+favour = "the patron's favour"
+pressure = "the Chamberlain's displeasure"
+money = "silver"
+print = "perform"
+day = "evening"
+
+[country]
+name = "Carrowmere"
+people = "Carrowmerish"
+capital = "the Lowgate"
+currency = "silver marks"
+places = ["the Lowgate", "the Spires", "Tannery Row", "the Saltings"]
+neighbours = ["the Fenward baronies", "the Isles of Ost"]
+institutions = ["the Duke's council", "the Chamberlain's office", "the Watch", "the Guild Hall"]
+
+[[axis]]
+id = "purse"
+name = "The purse"
+low = { id = "commons", label = "the common purse", short = "COMMONS" }
+high = { id = "guilds", label = "the guilds' purse", short = "GUILDS" }
+
+[[axis]]
+id = "rule"
+name = "The rule"
+low = { id = "freedom", label = "the free city", short = "FREE" }
+high = { id = "crown", label = "the Duke's hand", short = "CROWN" }
+
+[topics]
+council = "The council"
+trade = "Trade"
+watch = "The Watch"
+weather = "Weather"
+fair = "Fairs & feasts"
+abroad = "Abroad"
+scandal = "Scandal"
+wonders = "Wonders"
+
+[[group]]
+id = "dockhands"
+name = "Dockhands"
+short = "Dock"
+home = { purse = -0.5, rule = 0.1 }
+interests = ["trade", "watch", "weather", "fair"]
+place = "the Saltings"
+
+[[group]]
+id = "guildsfolk"
+name = "Guildsfolk"
+short = "Guild"
+home = { purse = 0.55, rule = -0.2 }
+interests = ["trade", "council", "scandal", "abroad"]
+place = "Tannery Row"
+
+[[group]]
+id = "scholars"
+name = "Scholars"
+short = "Schol"
+home = { purse = -0.3, rule = -0.55 }
+interests = ["wonders", "council", "abroad", "scandal"]
+place = "the Spires"
+
+[[group]]
+id = "gentry"
+name = "Gentry"
+short = "Gent"
+home = { purse = 0.35, rule = 0.6 }
+interests = ["council", "fair", "watch", "scandal"]
+place = "the Spires"
+
+[[region]]
+id = "lowgate"
+name = "the Lowgate"
+at = [50, 60]
+neighbours = ["spires", "tannery", "saltings"]
+population = { dockhands = 3, guildsfolk = 3, scholars = 1, gentry = 1 }
+
+[[region]]
+id = "spires"
+name = "the Spires"
+at = [52, 22]
+neighbours = ["lowgate", "tannery"]
+population = { guildsfolk = 1, scholars = 4, gentry = 3 }
+
+[[region]]
+id = "tannery"
+name = "Tannery Row"
+at = [80, 50]
+neighbours = ["lowgate", "spires"]
+population = { dockhands = 1, guildsfolk = 4, scholars = 1 }
+
+[[region]]
+id = "saltings"
+name = "the Saltings"
+at = [20, 75]
+neighbours = ["lowgate"]
+population = { dockhands = 5, guildsfolk = 1, gentry = 1 }
+
+[[party]]
+id = "lamplighters"
+name = "Lamplighters"
+pos = { purse = -0.55, rule = -0.4 }
+leader = "Ysolde Marrin"
+pm = "Marrin"
+colour = "#c08a2b"
+
+[[party]]
+id = "houses"
+name = "Old Houses"
+pos = { purse = 0.5, rule = 0.55 }
+leader = "Lord Aubric Vane"
+pm = "Vane"
+colour = "#5b3a6e"
+
+[[party]]
+id = "companies"
+name = "Free Companies"
+pos = { purse = 0.6, rule = -0.45 }
+leader = "Captain Dessa Coil"
+pm = "Coil"
+colour = "#2f6b4f"
+
+[[party]]
+id = "bench"
+name = "Commons Bench"
+pos = { purse = -0.45, rule = 0.5 }
+leader = "Old Hamm Tarrow"
+pm = "Tarrow"
+colour = "#8a3b2e"
+
+[junta]
+name = "the Duke's Regency"
+leader = "the Regent-Marshal"
+pm = "the Marshal"
+
+[[owner]]
+id = "widow-ashe"
+name = "the Widow Ashe"
+desc = "who owns half the taverns on the quay"
+line = { purse = -0.2, rule = 0.3 }
+
+[[owner]]
+id = "silk-guild"
+name = "the Silk Guild"
+desc = "with a hall on Tannery Row"
+line = { purse = 0.6, rule = -0.1 }
+
+[[owner]]
+id = "lady-orme"
+name = "Lady Orme"
+desc = "of the Spires, who likes a quiet city"
+line = { purse = 0.3, rule = 0.6 }
+
+[[paper]]
+id = "bell"
+name = "the Lowgate Bell"
+owner = "widow-ashe"
+motto = "Cried at every crossing, noon and dusk"
+home = "lowgate"
+regions = ["lowgate", "saltings", "tannery"]
+
+[[paper]]
+id = "wren"
+name = "Wren's Repertoire"
+owner = "silk-guild"
+motto = "Songs for the Spires and the Row"
+home = "spires"
+regions = ["spires", "tannery", "lowgate"]
+
+[start]
+papers = ["bell"]
+
+[[slot]]
+id = "tale"
+name = "Main tale"
+w = 1.0
+lead = true
+
+[[slot]]
+id = "song"
+name = "Song"
+w = 0.6
+
+[[slot]]
+id = "aside1"
+name = "Aside"
+w = 0.25
+
+[[slot]]
+id = "aside2"
+name = "Aside"
+w = 0.25
+
+[flags]
+fair = "the Midsummer fair is on"
+fog = "a sea fog sits on the city"
+tolls = "the gate tolls have been raised"
+
+[phrases]
+government = "the {party} council"
+coalition = "the {parties} council"
+joiner = " and "
+pmTitle = "First Speaker"
+juntaTitle = "Regent-Marshal"
+
+[placeholders]
+paper = "the repertoire's name"
+owner = "its patron"
+
+[relay]
+title = "The Bells of Carrowmere"
+intro = "You write the rumour mill for The Bells of Carrowmere, a game about a town crier and a bard who tell the news in a walled city of the fantasy kind. The player chooses which tales to tell and how."
+slantLabels = "\"Plain\", \"For the council\", \"Against the council\""
+
+[[unit]]
+id = "teller"
+name = "Teller"
+
+[calendar]
+election_every = $election_every
+
+[market]
+mode = "regional"
+
+[opinion]
+model = "maps"
+map_diffuse = 0.06
+
+[wire]
+count = [4, 5]
+topic_cap = 2
+
+[story]
+live = [5, 8]
+
+[circulation]
+interest_scale = $interest_scale   # a set of four slots weighs 2.1, Column Inches' page 3.2
+
+[favour]
+sales = $patron_sales
+
+[[map]]
+id = "Gossip"
+decay = 0.3
+diffuse = 0.2
+max = 20

@@ -346,6 +346,7 @@ export function buildWorld(doc, bad) {
       else W.rules[sec][key] = v;
     }
   }
+  if (!(doc.government && doc.government.authority_axis) && !W.axisIds.includes('soc')) W.rules.government.authorityAxis = W.axisIds[W.axisIds.length - 1];
   if (!W.axisIds.includes(W.rules.government.authorityAxis)) bad('government.authority_axis', `there is no axis ${JSON.stringify(W.rules.government.authorityAxis)}`);
   if (!['national', 'regional'].includes(W.rules.market.mode)) bad('market.mode', 'national or regional');
   if (W.rules.market.mode === 'regional' && !W.regions.length) bad('market.mode', 'a regional market needs regions ([[region]])');

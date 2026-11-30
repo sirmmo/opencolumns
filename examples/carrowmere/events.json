@@ -1,0 +1,53 @@
+{
+ "system": {
+  "patron-frowns": {
+   "title": "The patron frowns",
+   "text": "{owner} sends word: the tales are not to their liking. Do better, or find another patron."
+  },
+  "patron-dismisses": {
+   "title": "Dismissed",
+   "text": "{owner} has found another teller. Your last evening is done."
+  },
+  "chamberlain-calls": {
+   "title": "A word from the Chamberlain",
+   "text": "A clerk from the Chamberlain's office asks, politely, what you meant by last night's tales."
+  },
+  "chamberlain-fines": {
+   "title": "Fined",
+   "text": "The Chamberlain fines you for slandering {gov}."
+  },
+  "silenced": {
+   "title": "Silenced",
+   "text": "The Watch takes your bell and your lute. You are not to tell tales in Carrowmere again."
+  },
+  "council-changes": {
+   "title": "A new council",
+   "text": "{old} is out. The city chose: {result}."
+  },
+  "council-stays": {
+   "title": "The council stands",
+   "text": "{old} holds its seats. The city chose: {result}."
+  },
+  "broke": {
+   "title": "Not a mark left",
+   "text": "You have spent your last silver; the innkeeper wants the room."
+  }
+ },
+ "world": [
+  {
+   "id": "midsummer",
+   "title": "Midsummer",
+   "text": "The fair opens, and the whole city is out in the streets."
+  },
+  {
+   "id": "sea-fog",
+   "title": "Sea fog",
+   "text": "A grey fog rolls in over the Saltings, and everyone is in the taverns, listening."
+  },
+  {
+   "id": "tolls-raised",
+   "title": "Tolls raised",
+   "text": "{gov} raises the gate tolls; the carters curse on the quay."
+  }
+ ]
+}

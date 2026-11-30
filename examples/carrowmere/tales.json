@@ -1,0 +1,1003 @@
+[
+ {
+  "id": "tolls-vote",
+  "topic": "council",
+  "importance": 4,
+  "facts": "The council voted seven to five to raise the tolls at the river gate by a copper a cart, to pay for mending the east wall.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "guildsfolk",
+   "dockhands"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Council raises river-gate toll to mend the wall",
+    "lede": "By seven votes to five the council added a copper a cart at the river gate; the money goes to the east wall.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "A copper a cart keeps the east wall standing",
+    "lede": "First Speaker {pm} found the price of safety in small change, and the wall will be mended before winter.",
+    "spin": 0.3,
+    "lean": "gov",
+    "gov": 0.7
+   },
+   {
+    "id": "against",
+    "label": "Against the council",
+    "headline": "Council picks the carters' pockets again",
+    "lede": "Another copper on every cart: {gov} pays for its wall with the dockhands' bread.",
+    "spin": 0.5,
+    "lean": {
+     "purse": -0.5,
+     "rule": 0.1
+    },
+    "gov": -0.7
+   }
+  ]
+ },
+ {
+  "id": "watch-pay",
+  "topic": "watch",
+  "importance": 3,
+  "facts": "Night watchmen in the Saltings have not been paid for two weeks; the Watch captain says the purse will arrive on Moonday.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "gentry",
+   "dockhands"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Saltings watchmen unpaid for a fortnight",
+    "lede": "The captain of the Watch promises their wages by Moonday; the men keep their rounds meanwhile.",
+    "spin": 0.05,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "order",
+    "label": "For order",
+    "headline": "Loyal watchmen walk unpaid to keep the Saltings safe",
+    "lede": "Two weeks without a mark, and still the lanterns go round: the Watch deserves better of its city.",
+    "spin": 0.3,
+    "lean": {
+     "purse": 0.1,
+     "rule": 0.5
+    },
+    "gov": 0.2
+   },
+   {
+    "id": "against",
+    "label": "Against the council",
+    "headline": "The council cannot even pay its own watch",
+    "lede": "If {gov} cannot find the watchmen's wages, what else has it lost?",
+    "spin": 0.55,
+    "lean": {
+     "purse": -0.3,
+     "rule": -0.1
+    },
+    "gov": -0.7
+   }
+  ]
+ },
+ {
+  "id": "silk-ships",
+  "topic": "trade",
+  "importance": 4,
+  "facts": "Three silk ships from the Isles of Ost tied up at the Saltings this morning, the first in a month; the Silk Guild expects prices to fall.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "guildsfolk",
+   "dockhands"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Three silk ships reach the Saltings after a month",
+    "lede": "The Silk Guild says prices should fall now that the ships from Ost are in.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "guilds",
+    "label": "For the guilds",
+    "headline": "Silk returns and the Row will prosper again",
+    "lede": "The Guild's patience is rewarded: cloth for the city, and work for every loom on Tannery Row.",
+    "spin": 0.3,
+    "lean": {
+     "purse": 0.6,
+     "rule": 0
+    },
+    "gov": 0.2
+   },
+   {
+    "id": "docks",
+    "label": "For the docks",
+    "headline": "Dockhands unload a fortune and see none of it",
+    "lede": "The silk is in, the Guild is happy, and the men who carried it home were paid in promises.",
+    "spin": 0.45,
+    "lean": {
+     "purse": -0.6,
+     "rule": 0.1
+    },
+    "gov": -0.2
+   }
+  ]
+ },
+ {
+  "id": "spires-lights",
+  "topic": "wonders",
+  "importance": 3,
+  "facts": "Lights were seen above the Spires observatory for three nights; the scholars say it is a comet, the bell-ringers say it is an omen.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "scholars"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Strange lights over the Spires for a third night",
+    "lede": "Scholars name it a comet; the bell-ringers of the Lowgate are less sure.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "wonder",
+    "label": "Wonder",
+    "headline": "A new star hangs over Carrowmere",
+    "lede": "For three nights the sky has been brighter over the Spires, and the scholars are delighted.",
+    "spin": 0.2,
+    "lean": {
+     "purse": -0.2,
+     "rule": -0.3
+    },
+    "gov": 0
+   },
+   {
+    "id": "omen",
+    "label": "Omen",
+    "headline": "Sky fire over the Spires: what is the council hiding?",
+    "lede": "Three nights of lights, and not a word from {gov}. The old folk say such things come before a fall.",
+    "spin": 0.75,
+    "lean": {
+     "purse": 0,
+     "rule": 0.4
+    },
+    "gov": -0.4
+   }
+  ]
+ },
+ {
+  "id": "fair-stalls",
+  "topic": "fair",
+  "importance": 2,
+  "facts": "The Midsummer fair will have forty stalls this year, ten more than last, along the quay and up the Lowgate steps.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "dockhands",
+   "gentry"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Forty stalls for this year's Midsummer fair",
+    "lede": "Ten more than last year, from the quay to the top of the Lowgate steps.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "A bigger fair for a happier city",
+    "lede": "{gov} promised a merry summer, and the stalls are going up.",
+    "spin": 0.3,
+    "lean": "gov",
+    "gov": 0.6
+   },
+   {
+    "id": "guilds",
+    "label": "For the guilds",
+    "headline": "Fair stalls cost the guilds dear",
+    "lede": "Forty stalls at the council's price: someone is making a fortune, and it is not the stallholders.",
+    "spin": 0.4,
+    "lean": {
+     "purse": 0.5,
+     "rule": -0.2
+    },
+    "gov": -0.4
+   }
+  ]
+ },
+ {
+  "id": "fog-ships",
+  "topic": "weather",
+  "importance": 3,
+  "facts": "A sea fog kept every ship in harbour for two days; the harbourmaster says a dozen cargoes are late.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "dockhands"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Sea fog keeps the harbour shut for two days",
+    "lede": "A dozen cargoes are late, the harbourmaster says, and the fog has not lifted.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "docks",
+    "label": "For the docks",
+    "headline": "No ships, no wages: the fog bites on the quay",
+    "lede": "Two days without work, and the council has no fund for a fogbound week.",
+    "spin": 0.3,
+    "lean": {
+     "purse": -0.5,
+     "rule": 0
+    },
+    "gov": -0.4
+   },
+   {
+    "id": "calm",
+    "label": "Calm",
+    "headline": "Fog lifts slowly; harbour will reopen soon",
+    "lede": "Ships wait in the roads, cargoes are safe, and the harbourmaster is calm.",
+    "spin": 0.25,
+    "lean": {
+     "purse": 0.2,
+     "rule": 0.2
+    },
+    "gov": 0.3
+   }
+  ]
+ },
+ {
+  "id": "speaker-feast",
+  "topic": "scandal",
+  "importance": 4,
+  "facts": "The First Speaker's household spent two hundred marks on a feast for the Fenward envoys, from the council's purse.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "gentry",
+   "scholars",
+   "guildsfolk"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Two hundred marks for the Fenward envoys' feast",
+    "lede": "The money came from the council's purse; the First Speaker says it bought goodwill on the border.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "A feast that kept the peace with Fenward",
+    "lede": "What is a dinner against a border war? {pm} knows what diplomacy costs.",
+    "spin": 0.35,
+    "lean": "gov",
+    "gov": 0.7
+   },
+   {
+    "id": "against",
+    "label": "Against the council",
+    "headline": "Speaker {pm} dines on the city's silver",
+    "lede": "Two hundred marks of our money, and the envoys went home full and smiling.",
+    "spin": 0.6,
+    "lean": {
+     "purse": -0.3,
+     "rule": -0.3
+    },
+    "gov": -0.8
+   }
+  ]
+ },
+ {
+  "id": "scholars-charter",
+  "topic": "council",
+  "importance": 3,
+  "facts": "The council will hear the scholars' petition for a charter that would let the college govern its own streets.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "scholars"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Council to hear scholars' petition for a charter",
+    "lede": "The college asks to govern the streets around it; the council will hear it next week.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "free",
+    "label": "For the free city",
+    "headline": "Scholars ask for the freedom of their streets",
+    "lede": "Learning needs room to breathe, and the college has waited a century for its charter.",
+    "spin": 0.3,
+    "lean": {
+     "purse": -0.2,
+     "rule": -0.6
+    },
+    "gov": -0.1
+   },
+   {
+    "id": "crown",
+    "label": "For the Duke's hand",
+    "headline": "Scholars want a city within the city",
+    "lede": "A charter today, walls tomorrow: the Spires should obey the same law as the rest of us.",
+    "spin": 0.45,
+    "lean": {
+     "purse": 0.2,
+     "rule": 0.6
+    },
+    "gov": 0.2
+   }
+  ]
+ },
+ {
+  "id": "ost-war",
+  "topic": "abroad",
+  "importance": 4,
+  "facts": "The Isles of Ost and the Fenward baronies have closed their shared strait to each other's ships; Carrowmere's ships may still pass.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "guildsfolk",
+   "gentry"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Ost and Fenward close their strait to each other",
+    "lede": "Carrowmere's ships may still pass, for now.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "trade",
+    "label": "For trade",
+    "headline": "Neighbours quarrel, and Carrowmere's ships carry for both",
+    "lede": "With the strait shut to them, both sides need our hulls.",
+    "spin": 0.25,
+    "lean": {
+     "purse": 0.5,
+     "rule": 0
+    },
+    "gov": 0.2
+   },
+   {
+    "id": "fear",
+    "label": "Fear",
+    "headline": "War at sea will reach our quays",
+    "lede": "When neighbours close their waters, it is the small cities that are drowned between them.",
+    "spin": 0.6,
+    "lean": {
+     "purse": 0,
+     "rule": 0.4
+    },
+    "gov": -0.2
+   }
+  ]
+ },
+ {
+  "id": "tanner-fire",
+  "topic": "watch",
+  "importance": 3,
+  "facts": "A fire in a tannery on the Row burned for an hour before the bucket chain put it out; no one was hurt.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "guildsfolk",
+   "dockhands"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Tannery fire on the Row put out in an hour",
+    "lede": "No one was hurt; the bucket chain from the Lowgate well was praised by the Watch.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "The council's bucket chain saves the Row",
+    "lede": "An hour's fire, no lives lost: the new wells did their work.",
+    "spin": 0.3,
+    "lean": "gov",
+    "gov": 0.6
+   },
+   {
+    "id": "against",
+    "label": "Against the council",
+    "headline": "Row burns while the council's well runs dry",
+    "lede": "The chain stood waiting for water for half the hour, neighbours say.",
+    "spin": 0.55,
+    "lean": {
+     "purse": -0.3,
+     "rule": 0
+    },
+    "gov": -0.6
+   }
+  ]
+ },
+ {
+  "id": "market-bread",
+  "topic": "trade",
+  "importance": 4,
+  "facts": "The price of a loaf in the Lowgate market rose by half a copper after the mills raised their charges.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "dockhands",
+   "gentry"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Lowgate loaf up half a copper",
+    "lede": "The mills raised their charges, and the bakers passed it on.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "commons",
+    "label": "For the commons",
+    "headline": "Millers squeeze the city's bread",
+    "lede": "Half a copper a loaf is a meal a week for a docker's family.",
+    "spin": 0.35,
+    "lean": {
+     "purse": -0.6,
+     "rule": 0.1
+    },
+    "gov": -0.3
+   },
+   {
+    "id": "guilds",
+    "label": "For the guilds",
+    "headline": "Fair price for honest flour",
+    "lede": "Grain costs more; millers cannot grind for nothing, and the loaf is still cheap.",
+    "spin": 0.3,
+    "lean": {
+     "purse": 0.5,
+     "rule": 0
+    },
+    "gov": 0.1
+   }
+  ]
+ },
+ {
+  "id": "bell-cracked",
+  "topic": "wonders",
+  "importance": 2,
+  "facts": "The great bell of the Lowgate tower has a crack; it will ring only at noon until the founders can recast it.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "dockhands",
+   "gentry"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Lowgate bell cracked, will ring only at noon",
+    "lede": "The founders will recast it after the fair.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "omen",
+    "label": "Omen",
+    "headline": "The old bell breaks: an ill sign for the council",
+    "lede": "Three hundred years it rang, and it cracks under {gov}.",
+    "spin": 0.7,
+    "lean": {
+     "purse": 0,
+     "rule": 0.3
+    },
+    "gov": -0.5
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "Council promises a new bell by autumn",
+    "lede": "The founders are at work, and the city will have its voice back.",
+    "spin": 0.3,
+    "lean": "gov",
+    "gov": 0.5
+   }
+  ]
+ },
+ {
+  "id": "duel-spires",
+  "topic": "scandal",
+  "importance": 3,
+  "facts": "Two young lords fought a duel at dawn in the Spires over a game of cards; both were scratched, neither died.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "gentry",
+   "scholars"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Two lords duel in the Spires over cards",
+    "lede": "Both were scratched at dawn; neither died, and both have gone home.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "order",
+    "label": "For order",
+    "headline": "Duelling lords flout the Duke's peace",
+    "lede": "The law is plain, and it applies in the Spires too.",
+    "spin": 0.35,
+    "lean": {
+     "purse": 0.2,
+     "rule": 0.6
+    },
+    "gov": 0.1
+   },
+   {
+    "id": "free",
+    "label": "For the free city",
+    "headline": "Gentry play at war while the Watch looks away",
+    "lede": "No watchman stopped them; a docker with a knife would hang.",
+    "spin": 0.45,
+    "lean": {
+     "purse": -0.4,
+     "rule": -0.3
+    },
+    "gov": -0.4
+   }
+  ]
+ },
+ {
+  "id": "harbour-chain",
+  "topic": "council",
+  "importance": 5,
+  "facts": "The council will raise the old harbour chain each night until the strait quarrel is over; ships must be in by dusk.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "dockhands",
+   "guildsfolk",
+   "gentry"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Harbour chain to be raised every night",
+    "lede": "Ships must be in by dusk while Ost and Fenward quarrel, the council says.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "The chain goes up: Carrowmere is safe",
+    "lede": "{gov} takes no chances with a war at our door.",
+    "spin": 0.3,
+    "lean": "gov",
+    "gov": 0.7
+   },
+   {
+    "id": "against",
+    "label": "Against the council",
+    "headline": "A chain across the harbour, and a noose on trade",
+    "lede": "Dusk curfew for every ship: the guilds count the cost, the docks count the hours.",
+    "spin": 0.5,
+    "lean": {
+     "purse": 0.3,
+     "rule": -0.4
+    },
+    "gov": -0.7
+   }
+  ]
+ },
+ {
+  "id": "scholar-arrested",
+  "topic": "watch",
+  "importance": 4,
+  "facts": "The Watch arrested a scholar for pinning a satire of the First Speaker to the college gate; he was freed by evening.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "scholars",
+   "gentry"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Scholar held for a satire, freed by evening",
+    "lede": "He pinned verses about the First Speaker to the college gate.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "free",
+    "label": "For the free city",
+    "headline": "A city that jails its poets",
+    "lede": "One satire, one day in a cell: is this what {gov} calls order?",
+    "spin": 0.4,
+    "lean": {
+     "purse": -0.2,
+     "rule": -0.7
+    },
+    "gov": -0.7
+   },
+   {
+    "id": "crown",
+    "label": "For the Duke's hand",
+    "headline": "Insults to the council are not wit",
+    "lede": "The college gate is not a privy wall, and the Watch did its duty.",
+    "spin": 0.4,
+    "lean": {
+     "purse": 0.3,
+     "rule": 0.6
+    },
+    "gov": 0.6
+   }
+  ]
+ },
+ {
+  "id": "salt-flood",
+  "topic": "weather",
+  "importance": 3,
+  "facts": "High tides flooded twenty houses in the Saltings; families are sleeping in the fish market.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "dockhands"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "High tide floods twenty houses in the Saltings",
+    "lede": "Families are sleeping in the fish market until the water goes down.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "commons",
+    "label": "For the commons",
+    "headline": "Saltings drown while the Spires stay dry",
+    "lede": "Twenty families in the fish market, and not one councillor came to see.",
+    "spin": 0.45,
+    "lean": {
+     "purse": -0.5,
+     "rule": -0.1
+    },
+    "gov": -0.6
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "Council opens the fish market to the flooded",
+    "lede": "Dry beds for twenty families tonight, by the council's order.",
+    "spin": 0.3,
+    "lean": "gov",
+    "gov": 0.6
+   }
+  ],
+  "when": {
+   "regions": [
+    "saltings"
+   ]
+  }
+ },
+ {
+  "id": "row-strike",
+  "topic": "trade",
+  "importance": 4,
+  "facts": "Journeymen on Tannery Row stopped work, asking for a copper more a day; the masters say they cannot pay it.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "guildsfolk",
+   "dockhands"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Tannery Row journeymen stop work",
+    "lede": "They ask a copper more a day; the masters say they cannot pay.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "commons",
+    "label": "For the commons",
+    "headline": "Journeymen down tools for a living wage",
+    "lede": "A copper a day is all they ask, and the masters drive in carriages.",
+    "spin": 0.35,
+    "lean": {
+     "purse": -0.6,
+     "rule": -0.1
+    },
+    "gov": -0.2
+   },
+   {
+    "id": "guilds",
+    "label": "For the guilds",
+    "headline": "Idle journeymen ruin a good season",
+    "lede": "With the silk ships in at last, the Row cannot afford a week of sulking.",
+    "spin": 0.45,
+    "lean": {
+     "purse": 0.6,
+     "rule": 0.2
+    },
+    "gov": 0.1
+   }
+  ],
+  "when": {
+   "regions": [
+    "tannery",
+    "lowgate"
+   ]
+  }
+ },
+ {
+  "id": "council-roads",
+  "topic": "council",
+  "importance": 2,
+  "facts": "The council will pave the Lowgate steps before the fair, with stone from the old east quarry.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "dockhands",
+   "guildsfolk"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Lowgate steps to be paved before the fair",
+    "lede": "Stone will come from the old east quarry.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "New steps for an old gate",
+    "lede": "{gov} keeps its promise to the Lowgate.",
+    "spin": 0.3,
+    "lean": "gov",
+    "gov": 0.5
+   },
+   {
+    "id": "against",
+    "label": "Against the council",
+    "headline": "Paving for the fair, nothing for the Saltings",
+    "lede": "Fine stone for the gentry's procession, mud for the rest of us.",
+    "spin": 0.45,
+    "lean": {
+     "purse": -0.4,
+     "rule": 0
+    },
+    "gov": -0.5
+   }
+  ]
+ },
+ {
+  "id": "orme-ball",
+  "topic": "fair",
+  "importance": 2,
+  "facts": "Lady Orme will hold a masked ball for two hundred guests on the last night of the fair.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "gentry"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Lady Orme to hold a masked ball",
+    "lede": "Two hundred guests on the last night of the fair.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "gentry",
+    "label": "For the gentry",
+    "headline": "The season's finest night at the Spires",
+    "lede": "Lady Orme's ball will be the talk of the city.",
+    "spin": 0.2,
+    "lean": {
+     "purse": 0.3,
+     "rule": 0.4
+    },
+    "gov": 0.1
+   },
+   {
+    "id": "commons",
+    "label": "For the commons",
+    "headline": "Masks and wine while the Saltings bail water",
+    "lede": "Two hundred guests, and the flooded still in the fish market.",
+    "spin": 0.5,
+    "lean": {
+     "purse": -0.5,
+     "rule": -0.2
+    },
+    "gov": -0.2
+   }
+  ]
+ },
+ {
+  "id": "ost-envoy",
+  "topic": "abroad",
+  "importance": 3,
+  "facts": "An envoy from Ost asked the council for the use of Carrowmere's harbour for Ost's warships; the council has not answered.",
+  "actors": [
+   "government"
+  ],
+  "groups": [
+   "guildsfolk",
+   "scholars"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Ost asks to berth warships in Carrowmere",
+    "lede": "The council has not yet answered the envoy.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "Council weighs Ost's request with care",
+    "lede": "{pm} will not be hurried into a war that is not ours.",
+    "spin": 0.3,
+    "lean": "gov",
+    "gov": 0.6
+   },
+   {
+    "id": "against",
+    "label": "Against the council",
+    "headline": "Council's silence invites Ost's fleet",
+    "lede": "While {gov} dithers, the envoy dines at our table and counts our berths.",
+    "spin": 0.55,
+    "lean": {
+     "purse": 0.2,
+     "rule": 0.3
+    },
+    "gov": -0.6
+   }
+  ]
+ }
+]

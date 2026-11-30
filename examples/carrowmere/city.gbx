@@ -1,0 +1,13 @@
+# GlassBox in Carrowmere: gossip builds where tellers perform and where the fog keeps people in
+# the taverns, and spreads from district to district.
+unitRule perform
+    appliesTo teller
+    map Gossip out 0.5 radius 1
+    log Performances 1
+end
+
+mapRule restless-docks
+    map Mood.dockhands less -0.15
+    map Gossip out 0.3
+    log RestlessDistricts 1
+end

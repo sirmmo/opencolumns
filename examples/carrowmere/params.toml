@@ -1,0 +1,13 @@
+# The Bells of Carrowmere's numbers.
+days = 5                  # evenings: the tales in tales.json last about this long
+election_every = 3
+warn = 30
+sack = 12
+warn_gap = 2
+step_call = 25
+step_fine = 50
+step_silenced = 80
+fine = 10
+quiet_chance = 0.04
+interest_scale = 2.1
+patron_sales = 20

@@ -1,0 +1,18 @@
+{
+  "name": "opencolumns-relay",
+  "private": true,
+  "type": "module",
+  "description": "Writes wire stories and endings for an OpenColumns game with a language model on OpenRouter, for the game in the browser.",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "openai": "^4.104.0"
+  },
+  "license": "GPL-3.0-or-later"
+}
