@@ -208,3 +208,108 @@ test('parseJson finds the object in fenced or chatty replies', () => {
   assert.deepEqual(parseJson('Sure! {"a":{"b":2}} Hope that helps'), { a: { b: 2 } });
   assert.equal(parseJson('no json here'), null);
 });
+
+// ---------------------------------------------------------------------------------------------
+// The story store, and the relay without a key
+
+const liveDoc = (day = 3) => {
+  const raw = JSON.parse(JSON.stringify(game.content.stories.filter((s) => !s.when).slice(0, 5)));
+  const live = raw.map((s, i) => ({ ...s, id: `live-${day}-${i + 1}` }));
+  const local = { ...raw[0], id: `local-${day}-lowgate` };
+  return { v: 1, world: 'carrowmere', day, wires: { bell: live, wren: [...live].reverse().map((s, i) => ({ ...s, id: `live-${day}-${i + 1}` })) }, local: { lowgate: local } };
+};
+
+test('the store: a checked wire in, its key out, the same text back by the key', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'ci-store-'));
+  const r = await setup({ STORE_DIR: dir });
+  t.after(r.close);
+  const res = await r.post('/store', liveDoc());
+  assert.equal(res.status, 200);
+  const { key, day } = await res.json();
+  assert.match(key, /^[0-9a-f]{64}$/);
+  assert.equal(day, 3);
+  // The same wire with its keys in another order: the same key.
+  const d = liveDoc();
+  const again = await (await r.post('/store', { local: d.local, wires: { wren: d.wires.wren, bell: d.wires.bell }, day: 3, v: 1 })).json();
+  assert.equal(again.key, key);
+  const got = await fetch(`${r.base}/wire/${key}`, { headers: { origin: ORIGIN } });
+  assert.equal(got.status, 200);
+  assert.equal(got.headers.get('access-control-allow-origin'), ORIGIN);
+  const text = await got.text();
+  const { createHash } = await import('node:crypto');
+  assert.equal(createHash('sha256').update(text).digest('hex'), key, 'the key is the hash of the text');
+  const doc = JSON.parse(text);
+  assert.deepEqual(Object.keys(doc.wires), ['bell', 'wren']);
+  assert.equal(doc.local.lowgate.id, 'local-3-lowgate');
+  assert.equal(readdirSync(dir).length, 1, 'kept on the volume');
+  assert.equal((await fetch(`${r.base}/wire/${'0'.repeat(64)}`, { headers: { origin: ORIGIN } })).status, 404);
+  assert.equal((await fetch(`${r.base}/wire/${key}`, { headers: { origin: 'https://evil.com' } })).status, 403);
+  // A new relay on the same volume serves it.
+  const r2 = createRelay(configFromEnv({ OPENROUTER_KEY_FILE: '/nonexistent', STORE_DIR: dir }), game);
+  await new Promise((ok) => r2.listen(0, '127.0.0.1', ok));
+  t.after(() => r2.close());
+  const c = await fetch(`http://127.0.0.1:${r2.address().port}/wire/${key}`, { headers: { origin: ORIGIN } });
+  assert.equal(await c.text(), text);
+  assert.equal(r.mock.state.calls, 0, 'storing never asks the model');
+});
+
+test('the store refuses what is not a day\'s wire for the game', async (t) => {
+  const r = await setup({ STORE_BODY: '60000' });
+  t.after(r.close);
+  const bad = async (doc, why) => {
+    const res = await r.post('/store', doc);
+    assert.equal(res.status, 400, why);
+    return (await res.json()).error;
+  };
+  const d = () => liveDoc();
+  await bad({ ...d(), v: 2 }, 'version');
+  await bad({ ...d(), world: 'ardesca' }, 'another world');
+  await bad({ ...d(), day: 0 }, 'day');
+  await bad({ ...d(), wires: { nobody: d().wires.bell } }, 'unknown outlet');
+  await bad({ ...d(), local: { atlantis: d().local.lowgate } }, 'unknown region');
+  const short = d(); short.wires.bell = short.wires.bell.slice(0, 2);
+  await bad(short, 'too few stories');
+  const ids = d(); ids.wires.bell[0].id = 'live-9-1';
+  assert.match(await bad(ids, 'ids'), /live-3-1/);
+  const cond = d(); cond.local.lowgate.when = { day: [1, 2] };
+  await bad(cond, 'conditions');
+  const real = d(); real.wires.bell[1].facts = 'The fleet sailed to France and back again in a single tide.';
+  assert.match(await bad(real, 'a real place'), /real place/);
+  const slant = d(); slant.wires.bell[2].slants[0].spin = 3;
+  await bad(slant, 'out of range');
+  await bad({ v: 1, day: 3 }, 'empty');
+  await bad('[1,2]', 'not an object');
+  const big = d(); big.wires.bell[0].facts = 'x'.repeat(200); big.pad = 'y'.repeat(70000);
+  assert.equal((await r.post('/store', big)).status, 413, 'size limit');
+});
+
+test('the store has its own rate limits; without a key the relay only stores', async (t) => {
+  const r = await setup({ STORE_PER_IP: '2', OPENROUTER_API_KEY: '' });
+  t.after(r.close);
+  const h = await (await fetch(`${r.base}/healthz`)).json();
+  assert.equal(h.key, false);
+  assert.equal(h.store, true);
+  assert.equal(h.model, null);
+  const ip = { 'x-forwarded-for': '203.0.113.9' };
+  assert.equal((await r.post('/store', liveDoc(), ip)).status, 200);
+  assert.equal((await r.post('/store', liveDoc(4), ip)).status, 200);
+  assert.equal((await r.post('/store', liveDoc(), ip)).status, 429);
+  for (const path of ['/wire', '/local', '/ending']) {
+    const res = await r.post(path, path === '/ending' ? { cause: 'end' } : { ...gameState(), regions: ['the Lowgate'] });
+    assert.ok([503, 400].includes(res.status), `${path}: ${res.status}`);
+  }
+  assert.equal((await r.post('/wire', gameState())).status, 503);
+  assert.equal(r.mock.state.calls, 0);
+});
+
+test('/local: one story from each place, with its region', async (t) => {
+  const r = await setup();
+  t.after(r.close);
+  const res = await r.post('/local', { ...gameState(), regions: ['the Lowgate', 'saltings', 'Atlantis'] });
+  assert.equal(res.status, 200);
+  const out = await res.json();
+  assert.deepEqual(Object.keys(out.local).sort(), ['lowgate', 'saltings']);
+  for (const [k, s] of Object.entries(out.local)) { assert.equal(s.id, `local-2-${k}`); assert.deepEqual(checkStory(s), []); }
+  assert.match(r.mock.state.bodies[0].messages[1].content, /the Lowgate, the Saltings/);
+  assert.equal((await r.post('/local', gameState())).status, 400, 'no places');
+});

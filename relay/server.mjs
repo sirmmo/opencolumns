@@ -1,15 +1,22 @@
 // The OpenColumns relay: writes wire stories and endings for a game with a language model on
 // OpenRouter (any OpenAI-compatible API), checks them strictly against the game's own story shape,
-// and hands them to the game in the browser. The game is a folder (GAME_DIR): the relay reads its
-// game.toml and params.toml for the world, the prompts' voice ([relay]) and the story rules.
+// and hands them to the game in the browser; and keeps a small store of days' wires for games
+// played online. The game is a folder (GAME_DIR): the relay reads its game.toml and params.toml
+// for the world, the prompts' voice ([relay]) and the story rules.
 //
-//   POST /wire     a compact game state -> { stories: [8-12 stories in the bank's shape] }
-//   POST /ending   a game's summary     -> { title, paragraphs }
-//   GET  /healthz  -> { ok, model, ... }
+//   POST /wire        a compact game state -> { stories: [8-12 stories in the bank's shape] }
+//   POST /local       the same and { regions } -> { stories: [one story from each, with its region] }
+//   POST /ending      a game's summary     -> { title, paragraphs }
+//   POST /store       a day's wire for an online game (checked) -> { key: its SHA-256 }
+//   GET  /wire/<key>  that wire, as stored
+//   GET  /healthz     -> { ok, model, key, store, ... }
 //
+// Without a model key the relay only stores and serves: /wire, /local and /ending answer 503
+// (or from the cache of answers, if a key once filled it).
 // Only the game's own origins may call it; each IP and the whole service have rate limits, so the
-// model costs stay bounded; answers are cached by a hash of the request. Configured by environment
-// (see configFromEnv below and the documentation). Never logs the key or players' requests.
+// model costs stay bounded; answers are cached by a hash of the request, stored wires on disk by
+// the hash of their text. Configured by environment (see configFromEnv below and the
+// documentation). Never logs the key or players' requests.
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -45,6 +52,11 @@ export function configFromEnv(env = process.env) {
     structured: env.STRUCTURED || 'auto',      // auto | json_schema | prompt
     trustProxy: env.TRUST_PROXY !== '0',
     maxBody: num('MAX_BODY', 16_384),
+    storeDir: env.STORE_DIR || '',
+    storeMax: num('STORE_MAX', 2000),             // wires kept in memory (all of them on disk)
+    storeBody: num('STORE_BODY', 393_216),        // bytes a stored wire may take
+    storePerIp: num('STORE_PER_IP', 120),         // POST /store per IP per window
+    fetchPerIp: num('FETCH_PER_IP', 1200),        // GET /wire/<key> per IP per window
   };
 }
 
@@ -133,6 +145,54 @@ export class Cache {
 }
 
 // ---------------------------------------------------------------------------------------------
+// The story store: days' wires for games played online
+
+const HEX64 = /^[0-9a-f]{64}$/;
+
+/**
+ * A day's wire for the store, checked against the game's story rules and rebuilt in one fixed
+ * shape (so the same stories always make the same text, and the same key):
+ *   { v: 1, world, day, wires: { outlet: [8-12 stories] }, local: { region: story } }
+ * Stories are in the bank's shape, without conditions, with the ids the game gives live stories
+ * (`live-<day>-<n>`, `local-<day>-<region>`). Throws with what is wrong.
+ */
+export function storeDoc(game, raw) {
+  const W = game.world;
+  const tools = writer(game).tools;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('expected a JSON object');
+  if (raw.v !== 1) throw new Error('v must be 1');
+  if (raw.world !== undefined && raw.world !== W.id) throw new Error(`this store keeps wires for ${W.id}`);
+  if (!Number.isInteger(raw.day) || raw.day < 1 || raw.day > W.days * 2) throw new Error(`day must be 1-${W.days * 2}`);
+  const day = raw.day;
+  const story = (s, id) => {
+    if (!s || typeof s !== 'object' || s.when !== undefined) throw new Error(`${id}: not a live story`);
+    if (s.id !== id) throw new Error(`${id}: the id must be ${id}`);
+    const problems = tools.checkStory(s);
+    if (problems.length) throw new Error(problems[0]);
+    return {
+      id: s.id, topic: s.topic, importance: s.importance, facts: s.facts, actors: [...s.actors], groups: [...s.groups],
+      slants: s.slants.map((k) => ({ id: k.id, label: k.label, headline: k.headline, lede: k.lede, spin: k.spin,
+        lean: k.lean === 'gov' ? 'gov' : Object.fromEntries(W.axisIds.map((a) => [a, k.lean[a]])), gov: k.gov })),
+    };
+  };
+  const obj = (x, what) => { if (x === undefined) return {}; if (!x || typeof x !== 'object' || Array.isArray(x)) throw new Error(`${what} must be an object`); return x; };
+  const wires = {};
+  for (const seat of Object.keys(obj(raw.wires, 'wires')).sort()) {
+    if (!W.papers[seat]) throw new Error(`there is no outlet ${seat}`);
+    const list = raw.wires[seat];
+    if (!Array.isArray(list) || list.length < tools.LIMITS.wire[0] || list.length > tools.LIMITS.wire[1]) throw new Error(`wires.${seat}: ${tools.LIMITS.wire[0]}-${tools.LIMITS.wire[1]} stories`);
+    wires[seat] = list.map((s, i) => story(s, `live-${day}-${i + 1}`));
+  }
+  const local = {};
+  for (const r of Object.keys(obj(raw.local, 'local')).sort()) {
+    if (!W.regionIds.includes(r)) throw new Error(`there is no region ${r}`);
+    local[r] = story(raw.local[r], `local-${day}-${r}`);
+  }
+  if (!Object.keys(wires).length && !Object.keys(local).length) throw new Error('an empty wire');
+  return { v: 1, world: W.id, day, wires, local };
+}
+
+// ---------------------------------------------------------------------------------------------
 // The model
 
 class UpstreamError extends Error {
@@ -185,9 +245,13 @@ export function createRelay(cfg, game, { client, now } = {}) {
   const { wireRequest, endingRequest } = G;
   const limits = new Limits(cfg, now);
   const cache = new Cache(cfg.cacheMax, cfg.cacheDir);
+  const store = new Cache(cfg.storeMax, cfg.storeDir);
+  const storeLimits = new Limits({ perIp: cfg.storePerIp, window: cfg.window, dailyCap: Infinity }, now);
+  const fetchLimits = new Limits({ perIp: cfg.fetchPerIp, window: cfg.window, dailyCap: Infinity }, now);
+  const keyed = !!cfg.apiKey;
   const model = makeModel(cfg, client, W, G);
   const inflight = new Map();
-  const stats = { wire: 0, ending: 0, cached: 0, rejected: 0 };
+  const stats = { wire: 0, local: 0, ending: 0, cached: 0, rejected: 0, stored: 0, served: 0 };
 
   async function answer(kind, req) {
     const key = createHash('sha256').update(`${kind}\n${cfg.model}\n${JSON.stringify(req)}`).digest('hex');
@@ -195,8 +259,10 @@ export function createRelay(cfg, game, { client, now } = {}) {
     if (hit) { stats.cached += 1; return hit; }
     if (inflight.has(key)) return inflight.get(key);
     const job = (async () => {
+      // Without a key the relay only stores (and answers from its cache, if a key once filled it).
+      if (!keyed) throw new UpstreamError(503, 'this relay has no model key: it only stores and serves wires');
       if (!limits.upstream()) throw new UpstreamError(429, 'the daily allowance is spent');
-      const job = kind === 'wire' ? G.wireJob(req) : G.endingJob(req);
+      const job = kind === 'wire' ? G.wireJob(req) : kind === 'local' ? G.localJob(req) : G.endingJob(req);
       const text = await model.ask(job, seedNum(job.seedText));
       const result = G.finish(job, text);
       if (!result) { stats.rejected += 1; throw new UpstreamError(502, 'the model gave an answer that does not fit'); }
@@ -215,20 +281,47 @@ export function createRelay(cfg, game, { client, now } = {}) {
       const headers = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', vary: 'Origin', ...extra };
       if (allowed) headers['access-control-allow-origin'] = origin;
       res.writeHead(status, headers);
-      res.end(body === null ? '' : JSON.stringify(body));
+      res.end(body === null ? '' : typeof body === 'string' ? body : JSON.stringify(body));
     };
     const url = new URL(req.url, 'http://relay');
     if (req.method === 'GET' && url.pathname === '/healthz') {
-      return send(200, { ok: true, game: W.name, world: W.id, model: cfg.model, structured: model.structured, key: !!cfg.apiKey, today: limits.used, cap: cfg.dailyCap, ...stats });
+      return send(200, { ok: true, game: W.name, world: W.id, model: keyed ? cfg.model : null, structured: model.structured, key: keyed, store: true, today: limits.used, cap: cfg.dailyCap, ...stats });
     }
-    if (url.pathname !== '/wire' && url.pathname !== '/ending') return send(404, { error: 'not found' });
+    const fetchWire = /^\/wire\/([0-9a-f]{64})$/.exec(url.pathname);
+    const known = ['/wire', '/local', '/ending', '/store'].includes(url.pathname) || fetchWire;
+    if (!known) return send(404, { error: 'not found' });
     if (!allowed) return send(403, { error: 'origin not allowed' });
+    const methods = fetchWire ? 'GET, OPTIONS' : 'POST, OPTIONS';
     if (req.method === 'OPTIONS') {
-      return send(204, null, { 'access-control-allow-methods': 'POST, OPTIONS', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' });
+      return send(204, null, { 'access-control-allow-methods': methods, 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400' });
     }
-    if (req.method !== 'POST') return send(405, { error: 'POST only' }, { allow: 'POST, OPTIONS' });
     const fwd = String(req.headers['x-forwarded-for'] || '').split(',').map((s) => s.trim()).filter(Boolean);
     const ip = (cfg.trustProxy && fwd.length ? fwd[fwd.length - 1] : req.socket.remoteAddress) || 'unknown';
+    if (fetchWire) {
+      if (req.method !== 'GET') return send(405, { error: 'GET only' }, { allow: methods });
+      const wait = fetchLimits.ip(ip);
+      if (wait) return send(429, { error: 'too many requests' }, { 'retry-after': String(wait) });
+      const text = store.get(fetchWire[1]);
+      if (typeof text !== 'string') return send(404, { error: 'no such wire' });
+      stats.served += 1;
+      // A stored wire never changes: its key is the hash of its text.
+      return send(200, text, { 'cache-control': 'public, max-age=31536000, immutable' });
+    }
+    if (req.method !== 'POST') return send(405, { error: 'POST only' }, { allow: methods });
+    if (url.pathname === '/store') {
+      const wait = storeLimits.ip(ip);
+      if (wait) return send(429, { error: 'too many requests' }, { 'retry-after': String(wait) });
+      let doc;
+      try {
+        doc = storeDoc(game, JSON.parse(await readBody(req, cfg.storeBody)));
+      } catch (e) {
+        return send(e.status || 400, { error: e.status ? e.message : `bad wire: ${e.message}` });
+      }
+      const text = JSON.stringify(doc);
+      const key = createHash('sha256').update(text).digest('hex');
+      if (store.get(key) === undefined) { store.set(key, text); stats.stored += 1; }
+      return send(200, { key, day: doc.day });
+    }
     const wait = limits.ip(ip);
     if (wait) return send(429, { error: 'too many requests' }, { 'retry-after': String(wait) });
     let body;
@@ -239,7 +332,7 @@ export function createRelay(cfg, game, { client, now } = {}) {
     }
     let parsed;
     try {
-      parsed = url.pathname === '/wire' ? wireRequest(body) : endingRequest(body);
+      parsed = url.pathname === '/wire' ? wireRequest(body) : url.pathname === '/local' ? G.localRequest(body) : endingRequest(body);
     } catch (e) {
       return send(400, { error: `bad request: ${e.message}` });
     }
@@ -278,8 +371,8 @@ function readBody(req, max) {
 
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const cfg = configFromEnv();
-  if (!cfg.apiKey) console.warn('No API key (the secret openrouter_key or OPENROUTER_API_KEY): every request will fail upstream.');
+  if (!cfg.apiKey) console.warn('No model key (the secret openrouter_key or OPENROUTER_API_KEY): the relay only stores and serves wires; /wire, /local and /ending answer 503.');
   const game = await loadGameDir(cfg.gameDir);
-  createRelay(cfg, game).listen(cfg.port, () => console.log(`relay for ${game.world.name} on :${cfg.port}, model ${cfg.model}, ${cfg.baseURL}`));
+  createRelay(cfg, game).listen(cfg.port, () => console.log(`relay for ${game.world.name} on :${cfg.port}, ${cfg.apiKey ? `model ${cfg.model}, ${cfg.baseURL}` : 'store only'}${cfg.storeDir ? `, wires in ${cfg.storeDir}` : ''}`));
   for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => process.exit(0));
 }

@@ -111,6 +111,13 @@ export function startMock(port = 0, opts = {}) {
           'The country came through the month a little wiser and a good deal more argumentative, which is how its people like it.',
           'The outlet ends the month believed by most of its readers, a fact its owner finds both useful and inconvenient.',
           'The editor has some savings, a tolerable conscience, and a standing table at the cafe across the square.'] });
+      } else if (/Write one local news story from each of these places in .+?, for day (\d+) of \d+: (.+?)\. A reporter/.test(user)) {
+        // The local wire: one story from each place asked for, marked with its place.
+        const m = /for day (\d+) of \d+: (.+?)\. A reporter/.exec(user);
+        const places = m[2].split(', ');
+        const list = stories(places.length, Number(m[1]) + 5).map((x, i) => ({ region: places[i], ...x, facts: `${x.facts}`.slice(0, 400) }));
+        content = state.mode === 'garbage' ? 'No.' : JSON.stringify({ stories: list });
+        if (!body.response_format && state.mode !== 'garbage') content = `\`\`\`json\n${content}\n\`\`\``;
       } else {
         const m = /Write (\d+) wire stories for day (\d+)/.exec(user);
         state.asked = m ? Number(m[1]) : null;
