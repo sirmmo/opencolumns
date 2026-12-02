@@ -32,6 +32,44 @@ async function post(base, path, body, timeout) {
   }
 }
 
+async function getText(url, timeout) {
+  if (typeof fetch !== 'function') return null;
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const res = await fetch(url, { signal: ctl.signal });
+    return res.ok ? await res.text() : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The SHA-256 of a text, in hex. */
+export async function sha256(text) {
+  const buf = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * The story store (the relay's POST /store and GET /wire/<key>): a day's live wire for a game
+ * played online, kept by the hash of its text so every browser fetches the same stories by a
+ * key short enough for a room's command. `put` resolves to the key, or null.
+ */
+export async function putWire(base, doc, timeout = 15000) {
+  const r = await post(base, '/store', doc, timeout);
+  return r && typeof r.key === 'string' && /^[0-9a-f]{64}$/.test(r.key) ? r.key : null;
+}
+
+/** A stored wire by its key, checked against it (the text's hash), or null. */
+export async function getWire(base, key, timeout = 15000) {
+  if (!base || !/^[0-9a-f]{64}$/.test(String(key))) return null;
+  const text = await getText(`${base}/wire/${key}`, timeout);
+  if (text === null || await sha256(text) !== key) return null;
+  try { return JSON.parse(text); } catch { return null; }
+}
+
 /** Resolves to the promise's value, or to `fallback` after `ms`. */
 export function within(promise, ms, fallback = null) {
   return Promise.race([promise, new Promise((r) => setTimeout(() => r(fallback), ms))]);
@@ -78,7 +116,42 @@ export function createWire({ engine, relay = null, openrouter = null, wait = 300
     return stories ? { stories, source: 'relay' } : { stories: null, source: 'archive' };
   }
 
+  /** Local stories, one for each region named: { local: { region id: story }, source } or null. */
+  async function fetchLocal(compactState, regions) {
+    let req;
+    try { req = G.localRequest({ ...compactState, regions }); } catch { return null; }
+    const mine = await viaOpenRouter(G.localJob(req));
+    if (mine) return { local: mine.local, source: 'openrouter' };
+    const raw = await post(relay, '/local', { ...compactState, regions }, timeout);
+    const local = raw ? G.tools.repairLocal(raw, compactState.day) : null;
+    return local ? { local, source: 'relay' } : null;
+  }
+
   const api = {
+    fetchLocal,
+    /** A reporter's story from a region, written live for today: a story, or null (after `ms`). */
+    async scoop(st, seat, region, ms = wait) {
+      if (!api.sources.length) return null;
+      const r = await within(fetchLocal(engine.compact(st, st.day, seat), [region]), ms, null);
+      return r && r.local[region] ? r.local[region] : null;
+    },
+    /**
+     * Tomorrow's live wire for every outlet still playing, and a local story from every region,
+     * as one document for the story store: { v, world, day, wires: { seat: stories }, local } or
+     * null when nothing live came back. (The host's browser asks; everyone fetches it by its key.)
+     */
+    async dayDoc(st) {
+      if (!api.sources.length || st.phase === 'over') return null;
+      const day = st.day + 1;
+      if (day > engine.world.days) return null;
+      const seats = st.seats.filter((s) => !st.desks[s].over);
+      const [wires, local] = await Promise.all([
+        Promise.all(seats.map((seat) => fetchDay(engine.compact(st, day, seat)).then((r) => [seat, r.stories]))),
+        engine.world.regions.length && engine.rules.reporters.perDay ? fetchLocal(engine.compact(st, day, seats[0]), engine.world.regions.map((r) => r.name)) : null,
+      ]);
+      const doc = { v: 1, world: engine.world.id, day, wires: Object.fromEntries(wires.filter(([, x]) => x)), local: local ? local.local : {} };
+      return Object.keys(doc.wires).length || Object.keys(doc.local).length ? doc : null;
+    },
     /** Which sources are on: 'openrouter', 'relay', or 'off' (the archive only). */
     get sources() { return [openrouter && openrouter.connected ? 'openrouter' : null, relay ? 'relay' : null].filter(Boolean); },
     fetchDay,

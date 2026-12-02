@@ -29,6 +29,18 @@ export const RULE_TABLE = {
     lowPool: r(1.5, 'When fewer than this many times the day\'s count are left, stories never printed come back.'),
     reuse: r(2, 'How many times the day\'s count of them may come back.'),
     leadImportance: r(4, 'Every wire has a story at least this important, if the archive has one.'),
+    local: r('sold', 'Local stories (with `when.regions`) on the daily wire: "sold" to every outlet sold in one of their regions, "home" only to outlets printed there, "reporter" to nobody (they come only with a reporter sent there).'),
+  },
+  reporters: {
+    perDay: r(1, 'Reporters an editor may send to a region each morning (0: no reporters).'),
+    exclusive: r(0.25, 'A reporter\'s exclusive sells better: its interest is multiplied by 1 + this wherever the outlet is read…'),
+    local: r(0.6, '…and by 1 + this more in the region it comes from (in a national market, for each group by the share of it that lives there).'),
+    shared: r(0.4, 'Two or more reporters in the same region on the same day share its story: this share of the bonuses above is left.'),
+    fresh: r(1, 'What an outlet knows of a region seen this many days ago or less is current; older knowledge is shown with its age. The home region is always current.'),
+  },
+  scoring: {
+    mix: r([1, 1, 1], 'A mixed score\'s weights: readers (each outlet\'s copies over the game, against the best), credibility, and how far the country came toward the owner\'s line.'),
+    lineRange: r(0.25, 'The line score: 0.5 if the country\'s mean opinion ends as far from the owner\'s line as it began, 1 if this much nearer (or more), 0 if this much further.'),
   },
   market: {
     mode: r('national', '"national": one market for the whole country (regions only say where readers live); "regional": each region is a market of its own, and an outlet sells only where it is distributed.'),
@@ -185,6 +197,7 @@ export const DEFAULT_WORDS = {
   readers: 'readers', editor: 'editor', owner: 'owner', government: 'government', ministry: 'ministry',
   credibility: 'credibility', favour: 'favour', pressure: 'pressure', money: 'money', savings: 'savings',
   conscience: 'conscience', print: 'print', day: 'day',
+  reporter: 'reporter', reporters: 'reporters', exclusive: 'exclusive', leak: 'leak',
 };
 
 /** Flags the engine itself sets or reads; a world gives them their wording. */

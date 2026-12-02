@@ -1,6 +1,6 @@
 {
   "name": "opencolumns",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "An engine for games about editing the news under pressure: configured in game folders (GlassBox rules and event scripts), measured edition by edition, with the wire written by a language model.",
   "type": "module",
   "license": "GPL-3.0-or-later",

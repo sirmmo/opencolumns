@@ -31,6 +31,17 @@
   "broke": {
    "title": "Not a mark left",
    "text": "You have spent your last silver; the innkeeper wants the room."
+  },
+  "apprentice-whisper": {
+   "title": "A whisper in {region}",
+   "text": [
+    "A {region} lamplighter takes your apprentice aside: there is more to tell, for a price.",
+    "Your apprentice comes back from {region} with a stranger's offer: a tale nobody else has, if the price is right."
+   ]
+  },
+  "whisper-false": {
+   "title": "A false tale",
+   "text": "The whisper from {region} was a lie, and the whole city heard you tell it: \"{headline}\"."
   }
  },
  "world": [

@@ -14,14 +14,15 @@ import { govName } from './text.js';
 export { loadGame, GameError, buildWorld, checkContent } from './game.js';
 export { storyTools } from './story.js';
 export { RULE_TABLE, DEFAULT_RULES, DEFAULT_WORDS, SYSTEM_FLAGS, REPORT_LINES, PLACEHOLDERS, snake } from './defaults.js';
-export { QUANTITIES } from './script.js';
+export { QUANTITIES, TRIGGERS } from './script.js';
+export { SCORINGS, fingerprint } from './engine.js';
 export { seedFrom } from './rng.js';
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 /**
  * An engine for a loaded game. Its functions take and change a plain JSON state; `on(type, fn)`
  * subscribes to the event log: start, submit, edition (the metrics record), event, election,
- * government, decision, over, day.
+ * government, decision, over, day, reporter.
  */
 export function createEngine(game) {
   const listeners = new Map();
@@ -43,6 +44,13 @@ export function createEngine(game) {
     submit: (st, seat, layout) => E.submit(C, st, seat, layout),
     place: (st, seat, slot, story, slant) => E.place(C, st, seat, slot, story, slant),
     unplace: (st, seat, slot) => E.unplace(C, st, seat, slot),
+    send: (st, seat, region, opts) => E.send(C, st, seat, region, opts),
+    decide: (st, seat, decision) => E.decide(C, st, seat, decision),
+    knowledge: (st, seat) => E.knowledge(C, st, seat),
+    localStories: (st, region) => E.localStories(C, st, region),
+    frontPages: E.frontPages,
+    standings: (st, scoring) => E.standings(C, st, scoring),
+    fingerprint: E.fingerprint,
     resolve: (st) => E.resolve(C, st),
     nextDay: (st, opts = {}) => E.nextDay(C, st, opts),
     replay: (seed, log) => E.replay(C, seed, log),

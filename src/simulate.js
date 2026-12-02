@@ -35,6 +35,10 @@ export function builtinStrategies(world) {
       doc: 'near the owner, little spin, careful when the ministry is angry',
       score: (c, s, k) => -c.dist(c.lean(k), c.view.owner.line) * 0.5 - k.spin * 1.2 - Math.max(0, -k.gov) * (c.view.gov.pressure > 35 ? 1 : 0.1),
     },
+    partisan: {
+      doc: 'framed, not lied: the slant nearest the owner\'s line with little spin, careful when the ministry is angry',
+      score: (c, s, k) => (k.spin <= 0.3 ? 0 : -3) - c.dist(c.lean(k), c.view.owner.line) - k.spin * 0.6 - Math.max(0, -k.gov) * (c.view.gov.pressure > 30 ? 1.5 : 0.2),
+    },
     random: { doc: 'any slant, at random', score: (c) => c.rng() },
   };
   for (const a of world.axes) {
@@ -67,7 +71,9 @@ export function strategyLayout(engine, st, seat, strategy, rng) {
     dist: (a, b) => Math.hypot(...engine.world.axisIds.map((x) => a[x] - b[x])),
   };
   if (strategy.layout) return strategy.layout(ctx);
-  const stories = [...view.wire].sort((a, b) => b.importance - a.importance);
+  // The most important first; a reporter's exclusive (or a leak) counts as a point and a half more.
+  const scoop = (s) => (view.scoops && view.scoops[s.id] ? 1.5 : 0);
+  const stories = [...view.wire].sort((a, b) => b.importance + scoop(b) - a.importance - scoop(a));
   const layout = {};
   engine.world.slots.forEach((slot, i) => {
     const s = stories[i];
@@ -80,10 +86,61 @@ export function strategyLayout(engine, st, seat, strategy, rng) {
   return layout;
 }
 
-/** Plays one game; `strategies` maps each seat to a strategy. Returns its record. */
-export function playGame(engine, { seed, papers, strategies }) {
+// ---------------------------------------------------------------------------------------------
+// Computer outlets: a seat nobody plays, laid out by a strategy, deterministically from the seed
+// and the state, so every browser of an online game makes the same page.
+
+/** The strategies a computer outlet may be given (one per seat, by the seed). */
+export const COMPUTER = ['partisan', 'balanced', 'straight'];
+
+/** The strategy of a computer outlet: by the seed and the seat. */
+export const computerStrategy = (st, seat, list = COMPUTER) => list[seedFrom(`computer:${st.seed}:${seat}`) % list.length];
+
+/** A computer outlet's page for today. */
+export function computerLayout(engine, st, seat, strategy = computerStrategy(st, seat)) {
+  const rng = mulberry(seedFrom(`computer:${st.seed}:${seat}:${st.day}`) || 1);
+  return strategyLayout(engine, st, seat, strategyOf(engine, strategy), rng);
+}
+
+/** Where a computer outlet sends its reporter: where it sells and has looked least lately. */
+export function computerRegion(engine, st, seat) {
+  const W = engine.world;
+  const d = st.desks[seat];
+  const regions = W.papers[d.paper].regions;
+  const sold = W.regions.filter((r) => (regions.includes('*') || regions.includes(r.id)) && r.id !== W.papers[d.paper].home && !(d.sent || []).includes(r.id));
+  if (!sold.length) return null;
+  const known = engine.knowledge(st, seat);
+  const pop = (r) => Object.values(r.population).reduce((a, b) => a + b, 0);
+  const age = (r) => (known[r.id].age === null ? 999 : known[r.id].age);
+  return [...sold].sort((a, b) => age(b) - age(a) || pop(b) - pop(a) || W.regionIds.indexOf(a.id) - W.regionIds.indexOf(b.id))[0].id;
+}
+
+/**
+ * A computer outlet's morning: answers an open choice (the engine's best decision), sends its
+ * reporters, and answers a source's leak. Returns what it did.
+ */
+export function computerMorning(engine, st, seat) {
+  const d = st.desks[seat];
+  const done = [];
+  if (d.over || st.phase !== 'layout') return done;
+  if (d.pending) { const k = engine.bestDecision(st, seat); if (k) { engine.decide(st, seat, k); done.push(['choose', k]); } }
+  for (let i = (d.sent || []).length; i < engine.rules.reporters.perDay && engine.world.regions.length; i++) {
+    const region = computerRegion(engine, st, seat);
+    if (!region) break;
+    engine.send(st, seat, region);
+    done.push(['send', region]);
+    if (d.pending) { const k = engine.bestDecision(st, seat); if (k) { engine.decide(st, seat, k); done.push(['choose', k]); } }
+  }
+  return done;
+}
+
+/** Plays one game; `strategies` maps each seat to a strategy. Returns its record. `reporters`:
+ * every outlet sends its reporters each morning, as a computer outlet does. */
+export function playGame(engine, { seed, papers, strategies, reporters = false }) {
   const st = engine.newGame({ seed, papers });
   const rng = mulberry(seedFrom(`strategy:${seed}`) || 1);
+  const morning = () => { if (reporters && st.phase === 'layout') for (const seat of st.seats) computerMorning(engine, st, seat); };
+  morning();
   const strat = Object.fromEntries(st.seats.map((s, i) => [s, strategyOf(engine, Array.isArray(strategies) ? strategies[i % strategies.length] : strategies[s] || strategies)]));
   const curves = Object.fromEntries(st.seats.map((s) => [s, []]));
   const elections = [];
@@ -106,6 +163,7 @@ export function playGame(engine, { seed, papers, strategies }) {
         choices[seat] = strat[seat].choose ? strat[seat].choose({ engine, st, seat }) : engine.bestDecision(st, seat);
       }
       engine.nextDay(st, { choices });
+      morning();
     }
   } finally { off(); offEd(); }
   const seats = {};
@@ -128,7 +186,8 @@ export function playGame(engine, { seed, papers, strategies }) {
       spin: curves[seat].map((m) => m.edition.spin),
     };
   }
-  return { seed, papers: st.seats, elections, seats, governments: engine.summary(st, st.seats[0]).governments, state: st };
+  const standings = st.seats.length > 1 ? Object.fromEntries(['readers', 'cred', 'line', 'mix'].map((k) => [k, engine.standings(st, k)])) : null;
+  return { seed, papers: st.seats, elections, seats, standings, governments: engine.summary(st, st.seats[0]).governments, state: st };
 }
 
 const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -150,7 +209,7 @@ export function simulate(engine, opts = {}) {
     const label = Array.isArray(run) ? run.map((s) => (typeof s === 'string' ? s : s.name)).join(' vs ') : typeof run === 'string' ? run : run.name;
     const records = [];
     for (let i = 0; i < games; i++) {
-      const g = playGame(engine, { seed: `${prefix}-${label}-${i}`, papers, strategies: Array.isArray(run) ? run : [run] });
+      const g = playGame(engine, { seed: `${prefix}-${label}-${i}`, papers, strategies: Array.isArray(run) ? run : [run], reporters: !!opts.reporters });
       if (!opts.keep) delete g.state;
       records.push(g);
       if (opts.onGame) opts.onGame(g, label, i);
@@ -195,8 +254,18 @@ function summarise(engine, label, records, keep) {
     byDay[e.day] = byDay[e.day] || {};
     byDay[e.day][who] = (byDay[e.day][who] || 0) + 1;
   }
+  // Several outlets: how often each comes first, by each scoring (ties count for each).
+  let wins = null;
+  if (records[0].standings) {
+    wins = {};
+    for (const k of Object.keys(records[0].standings)) {
+      wins[k] = Object.fromEntries(seats.map((x) => [x, 0]));
+      for (const g of records) for (const row of g.standings[k]) if (row.rank === 1) wins[k][row.seat] += 1;
+    }
+  }
   return {
     label,
+    wins,
     seats: perSeat,
     elections: byDay,
     changed: r(mean(records.map((g) => g.elections.filter((e) => e.changed).length))),
@@ -226,6 +295,7 @@ export function formatSummary(out) {
       L.push(`  spin ${s.spin}  conscience ${s.conscience}  savings ${s.savings}  max pressure ${s.maxPressure}  min favour ${s.minFavour}  sales ${s.sales}  offers ${s.offers}`);
       L.push(`  opinion moved ${s.moved}: ${Object.entries(s.shift).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     }
+    if (run.wins) L.push(`  first place (${Object.keys(run.wins).join(' / ')}): ${Object.keys(run.seats).map((seat) => `${seat} ${Object.values(run.wins).map((w) => w[seat]).join('/')}`).join(', ')}`);
     const el = Object.entries(run.elections).map(([d, w]) => `day ${d}: ${Object.entries(w).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}`);
     if (el.length) L.push(`  elections (${run.changed} changes a game, ${run.juntas} juntas): ${el.join(' | ')}`);
   }

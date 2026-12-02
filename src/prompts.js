@@ -74,5 +74,14 @@ Make the stories fit this moment: follow up what is happening, and give the gove
   const endingUser = (req) => `How the game ended (JSON):
 ${JSON.stringify(req)}
 ${V.endingNotes} shift = which way the country's opinion moved overall. cred and conscience run 0-1 and 0-100.`;
-  return { wireSystem, endingSystem, wireUser, endingUser, wireCount };
+  /** The local wire: one story from each place a reporter went to (or might go to). */
+  const localUser = (req) => `Write one local news story from each of these places in ${C.name}, for day ${req.day} of ${W.days}: ${req.regions.join(', ')}. A reporter has gone there; each story happens there (give its place as "region"), with local people, local stakes and a concrete local detail, something the national wire would miss. Vary the topics and sizes (importance 2-4, rarely 5).
+The state of the country (JSON):
+${JSON.stringify({
+    government: req.gov,
+    readerGroups: req.groups,
+    happening: req.flags.map((f) => W.flags[f].text),
+    recentHeadlinesAndEvents: req.recent,
+  })}`;
+  return { wireSystem, endingSystem, wireUser, endingUser, wireCount, localUser };
 }

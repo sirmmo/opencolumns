@@ -41,9 +41,14 @@ export const QUANTITIES = {
   circulation: { outlet: true, doc: 'copies sold (or the audience)' },
   sales: { outlet: true, doc: 'times the outlet has been sold this game' },
   offers: { outlet: true, doc: 'rival jobs the editor has had (offers and hires)' },
+  rivals: { outlet: true, doc: 'outlets the editor could move to (not their own, nor one another player edits)' },
 };
 
 const AXIS_QUANTITIES = { govLine: false, ownerLine: true, mean: false };
+/** Events that run when something happens to an outlet in the day, not at night: `on reporter`
+ * (its reporter reaches a region: the place is that region) and `on exposed` (a leak it printed
+ * turned out false: at the start of the night, the place is the leak's region). */
+export const TRIGGERS = ['reporter', 'exposed'];
 const STATS = ['favour', 'warnings', 'savings', 'costs', 'conscience', 'cred', 'pressure', 'stage'];
 const OPS = ['add', 'set', 'mul'];
 
@@ -59,7 +64,7 @@ export function compileBlocks(blocks, file, world, gbRules) {
   for (const b of blocks) {
     const err = (l, m) => new ScriptError(file, l ? l.no : b.no, m);
     const block = { kind: b.kind, name: b.name, file, no: b.no, label: b.name.replace(/[-_]/g, ' '), conds: [], effects: [], weights: [], logs: [] };
-    if (b.kind === 'event') Object.assign(block, { phase: null, scope: 'country', group: null, once: false, onExpire: null, every: 1, text: b.name });
+    if (b.kind === 'event') Object.assign(block, { phase: null, scope: 'country', group: null, once: false, onExpire: null, on: null, every: 1, text: b.name });
     else Object.assign(block, { for: 'offer', default: false });
     for (const l of b.lines) {
       const w = l.words;
@@ -83,7 +88,9 @@ export function compileBlocks(blocks, file, world, gbRules) {
         case 'every': block.every = Math.max(1, Math.round(num(1))); break;
         case 'text': block.text = word(1, 'an event id'); break;
         case 'on':
-          if (word(1, 'expire') !== 'expire') throw err(l, `on: expected "on expire <flag>", found ${JSON.stringify(w.join(' '))}`);
+          if (b.kind !== 'event') throw err(l, 'only events have `on`');
+          if (TRIGGERS.includes(w[1])) { block.on = w[1]; block.scope = 'outlet'; break; }
+          if (word(1, 'expire') !== 'expire') throw err(l, `on: expected "on expire <flag>", "on reporter" or "on exposed", found ${JSON.stringify(w.join(' '))}`);
           block.onExpire = flagId(world, word(2, 'a flag'), () => err(l, `on expire: there is no flag ${JSON.stringify(w[2])}`));
           break;
         case 'for': block.for = word(1, 'what the decision answers'); break;
@@ -104,8 +111,9 @@ export function compileBlocks(blocks, file, world, gbRules) {
       }
     }
     if (b.kind === 'event') {
-      if (!block.phase && !block.onExpire) throw new ScriptError(file, b.no, `event ${b.name} needs a \`phase\` (one of game.toml's night) or \`on expire <flag>\``);
-      if (block.phase && block.onExpire) throw new ScriptError(file, b.no, `event ${b.name}: a phase or \`on expire\`, not both`);
+      if (!block.phase && !block.onExpire && !block.on) throw new ScriptError(file, b.no, `event ${b.name} needs a \`phase\` (one of game.toml's night), \`on expire <flag>\`, \`on reporter\` or \`on exposed\``);
+      if ([block.phase, block.onExpire, block.on].filter(Boolean).length > 1) throw new ScriptError(file, b.no, `event ${b.name}: a phase or an \`on\`, not both`);
+      if (block.on && block.scope !== 'outlet') throw new ScriptError(file, b.no, `event ${b.name}: \`on ${block.on}\` is for an outlet (its reporter's region is the place)`);
       if (block.onExpire) block.scope = world.flags[block.onExpire].scope === 'outlet' ? 'outlet' : block.scope;
       const needsOutlet = [...block.conds, ...block.effects].find((x) => x.outlet);
       if (needsOutlet && block.scope === 'country') throw new ScriptError(file, b.no, `event ${b.name} has scope country, but ${needsOutlet.src} needs an outlet: add \`scope outlet\``);
@@ -254,6 +262,11 @@ function effect(w, l, world, gb, err) {
   if (v === 'hire') return { t: 'hire', favour: n(1), outlet: true, src };
   if (v === 'sell') return { t: 'sell', favour: n(1), outlet: true, src };
   if (v === 'join') return { t: 'join', favour: n(1), outlet: true, src };
+  if (v === 'leak') {
+    if (!w[1]) throw err(l, 'expected `do leak <event that tells of it> <chance it is false>`');
+    return { t: 'leak', id: w[1], p: Math.min(1, Math.max(0, n(2))), outlet: true, place: true, src, no: l.no };
+  }
+  if (v === 'take') return { t: 'take', outlet: true, src };
   if (v === 'offer') {
     if (!w[1]) throw err(l, 'offer needs the event that tells of it');
     return { t: 'offer', id: w[1], outlet: true, src, no: l.no };

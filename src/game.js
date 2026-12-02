@@ -232,6 +232,10 @@ export function buildWorld(doc, bad) {
       if (!isNum(v) || v < 0) bad(`${p}.population.${g}`, 'must be a number of households (thousands), 0 or more');
     }
     if (!Array.isArray(r.at) || r.at.length !== 2 || !r.at.every(isNum)) bad(`${p}.at`, 'must be [x, y] on the map (0-100)');
+    const points = (x) => Array.isArray(x) && x.length >= 3 && x.every((q) => Array.isArray(q) && q.length === 2 && q.every(isNum));
+    if (r.outline !== undefined && !(typeof r.outline === 'string' || points(r.outline) || (isObj(r.outline) && r.outline.type === 'Polygon' && Array.isArray(r.outline.coordinates) && points(r.outline.coordinates[0])))) {
+      bad(`${p}.outline`, 'must be [x, y] points (at least three), an SVG path, or a GeoJSON Polygon, on the map (0-100)');
+    }
     W.regions.push({ id: r.id, name: r.name || r.id, at: r.at, outline: r.outline || null, neighbours: r.neighbours || [], population: r.population || {}, places: r.places || [] });
   }
   W.regionIds = W.regions.map((r) => r.id);
@@ -311,6 +315,12 @@ export function buildWorld(doc, bad) {
   W.phrases = { government: 'the {party} government', coalition: 'the {parties} coalition', joiner: '–', pmTitle: 'Prime Minister', juntaTitle: 'General', opposition: 'the opposition', ...(doc.phrases || {}) };
   W.start = { papers: [W.paperIds[0]], ...(doc.start || {}) };
   for (const p of W.start.papers) if (!W.papers[p]) bad('start.papers', `there is no outlet ${JSON.stringify(p)}`);
+  // The outlets people may play together, and how many at once (at least one is left over for
+  // offers and hires, when the world has a spare one).
+  W.start.playable = W.start.playable || [...W.paperIds];
+  for (const p of W.start.playable) if (!W.papers[p]) bad('start.playable', `there is no outlet ${JSON.stringify(p)}`);
+  W.start.most = W.start.most || W.start.playable.length;
+  if (!Number.isInteger(W.start.most) || W.start.most < 1) bad('start.most', 'a whole number of outlets, at least 1');
   W.relay = doc.relay || {};
   W.realNames = doc.real_names || [];
   W.units = (doc.unit || [{ id: 'paper', name: 'Newspaper' }]).map((u) => ({ id: u.id, name: u.name || u.id }));
@@ -382,7 +392,7 @@ export function checkContent(world, script, content, paths = {}, strict = true) 
     if (!e || !e.title || !e.text) errors.push(`${evFile}: ${id}: needs a title and a text`);
     else {
       for (const t of [].concat(e.title, e.text)) {
-        const bad = tools.badPlaceholders(t, ['old', 'rival', 'buyer', 'desc', 'date', 'result', 'general', 'rivalOwner', 'rivalDesc', 'shift', 'governments', 'circulation', 'savings', 'headline', 'place']);
+        const bad = tools.badPlaceholders(t, ['old', 'rival', 'buyer', 'desc', 'date', 'result', 'general', 'rivalOwner', 'rivalDesc', 'shift', 'governments', 'circulation', 'savings', 'headline', 'place', 'region']);
         if (bad.length) errors.push(`${evFile}: ${id}: unknown placeholder ${bad[0]}`);
       }
     }
@@ -390,7 +400,7 @@ export function checkContent(world, script, content, paths = {}, strict = true) 
   // Every event a script raises, or a decision offers, has its text.
   for (const b of [...script.events, ...script.decisions]) {
     for (const x of b.effects) {
-      for (const id of x.t === 'elect' ? [x.change, x.same] : x.t === 'raise' || x.t === 'offer' ? [x.id] : []) {
+      for (const id of x.t === 'elect' ? [x.change, x.same] : x.t === 'raise' || x.t === 'offer' || x.t === 'leak' ? [x.id] : []) {
         if (!texts[id]) errors.push(`${b.file}:${x.no}: ${b.kind} ${b.name}: there is no event ${JSON.stringify(id)} in ${evFile} (system or world) to tell of it`);
       }
     }

@@ -45,6 +45,10 @@ pressure = "the Chamberlain's displeasure"
 money = "silver"
 print = "perform"
 day = "evening"
+reporter = "apprentice"
+reporters = "apprentices"
+exclusive = "first telling"
+leak = "whisper"
 
 [country]
 name = "Carrowmere"
@@ -266,6 +270,9 @@ mode = "regional"
 [opinion]
 model = "maps"
 map_diffuse = 0.06
+
+[reporters]
+exclusive = 0.3
 
 [wire]
 count = [4, 5]

@@ -23,7 +23,8 @@ test('the example loads: its world, words, regions as places, scripts and conten
   assert.ok(example.script.events.length >= 10);
   assert.ok(example.gb.map('Opinion.dockhands.purse') !== null, 'the maps model declares opinion maps');
   assert.ok(example.gb.map('Pop.scholars') !== null);
-  assert.equal(example.content.stories.length, 20);
+  assert.equal(example.content.stories.length, 24);
+  assert.equal(example.content.stories.filter((s) => s.when && s.when.regions).length, 6, 'local tales, at least one in each district');
 });
 
 test('TOML: tables, arrays of tables, inline tables, strings, numbers, line numbers', () => {

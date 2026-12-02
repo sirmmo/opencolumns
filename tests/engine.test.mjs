@@ -111,17 +111,21 @@ test('two outlets in one country: separate command streams, one resolve, shared 
 
 test('competition: a rival in the same streets takes readers', () => {
   const en = engine();
-  const alone = en.newGame({ seed: 'rivals', papers: ['bell'] });
-  const both = en.newGame({ seed: 'rivals', papers: ['bell', 'wren'] });
-  for (let d = 0; d < 3; d++) {
-    en.print(alone, page(en, alone, 'bell'));
-    en.submit(both, 'bell', page(en, both, 'bell'));
-    en.submit(both, 'wren', page(en, both, 'wren'));
-    en.resolve(both);
-    en.nextDay(alone); en.nextDay(both);
-  }
   const lowgate = (st) => st.desks.bell.reach.lowgate.guildsfolk;
-  assert.ok(lowgate(both) < lowgate(alone), `${lowgate(both)} < ${lowgate(alone)}`);
+  let a = 0; let b = 0;
+  for (const seed of ['rivals', 'rivals-2', 'rivals-3', 'rivals-4']) {
+    const alone = en.newGame({ seed, papers: ['bell'] });
+    const both = en.newGame({ seed, papers: ['bell', 'wren'] });
+    for (let d = 0; d < 3; d++) {
+      en.print(alone, page(en, alone, 'bell'));
+      en.submit(both, 'bell', page(en, both, 'bell'));
+      en.submit(both, 'wren', page(en, both, 'wren'));
+      en.resolve(both);
+      en.nextDay(alone); en.nextDay(both);
+    }
+    a += lowgate(alone); b += lowgate(both);
+  }
+  assert.ok(b < a, `${b} < ${a}`);
 });
 
 test('the maps model: opinion is GlassBox maps per region, spreading to neighbours', () => {

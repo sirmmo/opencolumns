@@ -108,3 +108,34 @@ event broke
     do raise broke
     do over broke
 end
+
+# The apprentice sent out in the morning (OpenColumns' reporters): sometimes someone in the
+# district has a tale to sell. Paid for, it goes on tonight's set; a third of them are false.
+event apprentice-whisper
+    on reporter
+    if noPending
+    chance 0.3
+    do leak apprentice-whisper 0.34
+end
+
+decision buy-whisper
+    for leak
+    label Pay {region}'s whisperer 5 silver
+    do savings add -5
+    do take
+    weight 1
+    weight savings 0.01
+end
+
+decision refuse-whisper
+    for leak
+    label Send the whisperer away
+    default
+    weight 1.2
+end
+
+event whisper-false
+    on exposed
+    do cred add -0.06
+    do raise whisper-false
+end

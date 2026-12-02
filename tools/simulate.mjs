@@ -4,11 +4,12 @@
 //
 //   node tools/simulate.mjs <game folder> [--games 40] [--strategies straight,owner,...]
 //        [--papers lantern,clarion] [--match straight:owner] [--set name=value ...]
-//        [--custom strategies.mjs] [--seed prefix] [--out summary.json] [--list]
+//        [--custom strategies.mjs] [--seed prefix] [--out summary.json] [--list] [--reporters]
 //
 // --papers plays several outlets in the same country (hot seat: one strategy per outlet, from
 // --match, e.g. --match straight:owner --match owner:straight). --custom loads strategies from a
 // module whose default export is a list of { name, score(ctx, story, slant) } or { name, layout(ctx) }.
+// --reporters: every outlet sends its reporter each morning, as a computer outlet does.
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -37,7 +38,7 @@ let strategies = (opt('strategies') ? opt('strategies').split(',') : [...(custom
 if (all('match').length) strategies = all('match').map((m) => m.split(':').map(byName));
 else if (papers && papers.length > 1) strategies = strategies.map((s) => papers.map(() => s));
 const t0 = Date.now();
-const out = simulate(engine, { games: Number(opt('games') || 40), strategies, papers, seed: opt('seed') || 'sim' });
+const out = simulate(engine, { games: Number(opt('games') || 40), strategies, papers, seed: opt('seed') || 'sim', reporters: args.includes('--reporters') });
 console.log(formatSummary(out));
 console.log(`\n(${((Date.now() - t0) / 1000).toFixed(1)} s)`);
 if (opt('out')) { writeFileSync(opt('out'), `${JSON.stringify(out, null, 1)}\n`); console.log(`written: ${opt('out')}`); }

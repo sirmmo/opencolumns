@@ -999,5 +999,229 @@
     "gov": -0.6
    }
   ]
+ },
+ {
+  "id": "lowgate-well",
+  "topic": "watch",
+  "importance": 3,
+  "facts": "The great well in the Lowgate square has been padlocked by the Watch after a cart of tanner's lye was found beside it.",
+  "actors": [
+   "institution:the Watch"
+  ],
+  "groups": [
+   "dockhands",
+   "guildsfolk"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Watch padlocks the Lowgate well after lye scare",
+    "lede": "A cart of tanner's lye stood beside the well; the Watch will open it when the water is tested.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "order",
+    "label": "For the Watch",
+    "headline": "Quick Watch saves the Lowgate from a poisoned well",
+    "lede": "One padlock, and the whole square drinks safely tonight.",
+    "spin": 0.3,
+    "lean": {
+     "purse": 0.1,
+     "rule": 0.5
+    },
+    "gov": 0.5
+   },
+   {
+    "id": "commons",
+    "label": "For the commons",
+    "headline": "Lowgate goes thirsty while the Watch guards a bucket",
+    "lede": "The tanners' cart was empty, say the water-carriers, and the lock is for show.",
+    "spin": 0.45,
+    "lean": {
+     "purse": -0.5,
+     "rule": -0.2
+    },
+    "gov": -0.5
+   }
+  ],
+  "when": {
+   "regions": [
+    "lowgate"
+   ]
+  }
+ },
+ {
+  "id": "spires-orrery",
+  "topic": "wonders",
+  "importance": 3,
+  "facts": "Scholars of the Spires unveiled a brass orrery that predicts the tides, built with money from the Old Houses.",
+  "actors": [
+   "group:scholars",
+   "party:houses"
+  ],
+  "groups": [
+   "scholars",
+   "gentry"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Spires scholars unveil an orrery that reads the tides",
+    "lede": "The brass machine was paid for by the Old Houses and stands in the north library.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "gentry",
+    "label": "For the Houses",
+    "headline": "Old Houses give the city a wonder of brass",
+    "lede": "Generous as ever, the Houses have paid for the finest machine in the land.",
+    "spin": 0.35,
+    "lean": {
+     "purse": 0.4,
+     "rule": 0.5
+    },
+    "gov": 0.2
+   },
+   {
+    "id": "free",
+    "label": "For the free city",
+    "headline": "A toy for the Spires while the Saltings flood",
+    "lede": "The tides are well known to those who drown in them; the scholars have built a clock.",
+    "spin": 0.5,
+    "lean": {
+     "purse": -0.4,
+     "rule": -0.4
+    },
+    "gov": -0.3
+   }
+  ],
+  "when": {
+   "regions": [
+    "spires"
+   ]
+  }
+ },
+ {
+  "id": "spires-gate",
+  "topic": "council",
+  "importance": 2,
+  "facts": "The council voted to close the Spires gate at dusk, at the request of the gentry who live behind it.",
+  "actors": [
+   "government",
+   "group:gentry"
+  ],
+  "groups": [
+   "gentry",
+   "scholars"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Spires gate to shut at dusk, council decides",
+    "lede": "The gentry asked for it; scholars returning late must go round by the Lowgate.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "for",
+    "label": "For the council",
+    "headline": "Council answers the Spires with a safer night",
+    "lede": "A shut gate and a quiet street: the council heard and acted.",
+    "spin": 0.3,
+    "lean": "gov",
+    "gov": 0.6
+   },
+   {
+    "id": "free",
+    "label": "For the free city",
+    "headline": "The Spires lock out the city at sundown",
+    "lede": "A gate for the rich, and a long walk home for everyone else.",
+    "spin": 0.4,
+    "lean": {
+     "purse": -0.3,
+     "rule": -0.5
+    },
+    "gov": -0.5
+   }
+  ],
+  "when": {
+   "regions": [
+    "spires"
+   ]
+  }
+ },
+ {
+  "id": "saltings-boat",
+  "topic": "trade",
+  "importance": 3,
+  "facts": "A boat from the Isles of Ost landed salt fish below the quay price in the Saltings, and the dockhands bought the lot.",
+  "actors": [
+   "foreign:the Isles of Ost",
+   "group:dockhands"
+  ],
+  "groups": [
+   "dockhands",
+   "guildsfolk"
+  ],
+  "slants": [
+   {
+    "id": "plain",
+    "label": "Plain",
+    "headline": "Cheap Ost fish sell out on the Saltings quay",
+    "lede": "An island boat undercut the quay price, and every barrel went by noon.",
+    "spin": 0.0,
+    "lean": {
+     "purse": 0,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "commons",
+    "label": "For the commons",
+    "headline": "Saltings eat well at last, thanks to an honest boat",
+    "lede": "Fish the dockhands can afford, and the guild merchants fuming.",
+    "spin": 0.35,
+    "lean": {
+     "purse": -0.4,
+     "rule": 0
+    },
+    "gov": 0
+   },
+   {
+    "id": "guilds",
+    "label": "For the guilds",
+    "headline": "Ost boat dumps fish and sinks the quay merchants",
+    "lede": "Below-price fish today, empty stalls tomorrow: the guilds ask the council to act.",
+    "spin": 0.45,
+    "lean": {
+     "purse": 0.5,
+     "rule": 0.2
+    },
+    "gov": 0.1
+   }
+  ],
+  "when": {
+   "regions": [
+    "saltings"
+   ]
+  }
  }
 ]

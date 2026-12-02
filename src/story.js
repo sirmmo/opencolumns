@@ -230,6 +230,25 @@ export function storyTools(world) {
     return out.length >= LIMITS.wire[0] ? out : null;
   }
 
+  /**
+   * Local stories from outside (one for each of some regions, from a reporter's trip): each
+   * repaired as a wire story, with the id `local-<day>-<region>`. Returns { region id: story } or
+   * null; a region named twice keeps its first story.
+   */
+  function repairLocal(raw, day) {
+    const list = Array.isArray(raw) ? raw : raw && Array.isArray(raw.stories) ? raw.stories : null;
+    if (!list) return null;
+    const out = {};
+    for (const r of list) {
+      if (!r || typeof r !== 'object') continue;
+      const reg = world.regions.find((x) => x.name === r.region || x.id === r.region);
+      if (!reg || out[reg.id]) continue;
+      const st = repairStory(r, `local-${day}-${reg.id}`);
+      if (st) out[reg.id] = st;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
   /** An ending from outside: { title, paragraphs: [2-5 strings] }, repaired, or null. */
   function repairEnding(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -288,6 +307,23 @@ export function storyTools(world) {
     },
   };
 
+  const LOCAL_SCHEMA = {
+    type: 'object',
+    additionalProperties: false,
+    required: ['stories'],
+    properties: {
+      stories: {
+        type: 'array',
+        description: 'one story from each place asked for',
+        items: {
+          ...WIRE_SCHEMA.properties.stories.items,
+          required: ['region', ...WIRE_SCHEMA.properties.stories.items.required],
+          properties: { region: { type: 'string', enum: world.regions.map((r) => r.name) }, ...WIRE_SCHEMA.properties.stories.items.properties },
+        },
+      },
+    },
+  };
+
   const ENDING_SCHEMA = {
     type: 'object',
     additionalProperties: false,
@@ -298,5 +334,5 @@ export function storyTools(world) {
     },
   };
 
-    return { LIMITS, checkStory, repairStory, repairWire, repairEnding, badPlaceholders, realName, WIRE_SCHEMA, ENDING_SCHEMA };
+    return { LIMITS, checkStory, repairStory, repairWire, repairLocal, repairEnding, badPlaceholders, realName, WIRE_SCHEMA, LOCAL_SCHEMA, ENDING_SCHEMA };
   }

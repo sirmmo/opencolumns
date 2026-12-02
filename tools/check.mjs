@@ -15,7 +15,7 @@ try {
   console.log(`  axes ${W.axisIds.join(', ')}; ${W.topicIds.length} topics; ${W.groupIds.length} reader groups; ${W.regions.length} regions (${W.rules.market.mode} market, ${W.rules.opinion.model} opinion)`);
   console.log(`  ${n(W.parties)} parties, ${n(W.owners)} owners, ${W.slots.length} slots, ${W.flagIds.length} flags`);
   console.log(`  GlassBox: ${g.gb.maps.length} maps, ${g.gb.resources.length} resources, ${g.gb.units.length} units, ${g.gb.unitRules.length} unit rules, ${g.gb.mapRules.length} map rules, ${g.gb.agentRules.length} agent rules, metrics ${g.gb.metrics.join(', ') || 'none'}`);
-  console.log(`  scripts: ${g.script.events.length} events in phases ${[...new Set(g.script.events.map((e) => e.phase || `on expire ${e.onExpire}`))].join(', ')}; ${g.script.decisions.length} decisions`);
+  console.log(`  scripts: ${g.script.events.length} events in phases ${[...new Set(g.script.events.map((e) => e.phase || (e.on ? `on ${e.on}` : `on expire ${e.onExpire}`)))].join(', ')}; ${g.script.decisions.length} decisions`);
   console.log(`  content: ${g.content.stories.length} stories, ${n(g.content.events.system || {})} system events, ${(g.content.events.world || []).length} world events`);
   for (const w of g.script.warnings) console.log(`  warning: ${w}`);
   console.log(`  parameters: ${n(g.params)}`);

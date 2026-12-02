@@ -74,7 +74,17 @@ export function requests(W, causes = ['end', 'fired', 'closed', 'broke']) {
       headlines: (Array.isArray(b.headlines) ? b.headlines : []).map((x) => str(x, 120)).filter(Boolean).slice(-12),
     };
   }
-  return { wireRequest, endingRequest };
+  /** The /local request: a /wire request and the places to write from (names or ids). */
+  function localRequest(b) {
+    const req = wireRequest(b);
+    const names = (Array.isArray(b.regions) ? b.regions : [])
+      .map((x) => W.regions.find((r) => r.name === x || r.id === x)).filter(Boolean).map((r) => r.name);
+    req.regions = [...new Set(names)];
+    if (!req.regions.length) throw new Error('regions: the places to write from');
+    delete req.region;
+    return req;
+  }
+  return { wireRequest, endingRequest, localRequest };
 }
 
 /** The JSON object in a model's reply (fences and chatter around it are dropped). */
@@ -108,9 +118,10 @@ export function writer(game) {
   const W = game.world;
   const tools = storyTools(W);
   const P = prompts(W);
-  const { wireRequest, endingRequest } = requests(W, causesOf(game));
+  const { wireRequest, endingRequest, localRequest } = requests(W, causesOf(game));
   return {
-    W, tools, prompts: P, wireRequest, endingRequest,
+    W, tools, prompts: P, wireRequest, endingRequest, localRequest,
+    localJob: (req) => ({ kind: 'local', req, system: P.wireSystem, user: P.localUser(req), schema: tools.LOCAL_SCHEMA, name: 'local', maxTokens: 1200 + 900 * req.regions.length, seedText: `${req.seed}:${req.day}:local:${req.regions.join(',')}` }),
     wireJob: (req) => ({ kind: 'wire', req, system: P.wireSystem, user: P.wireUser(req), schema: tools.WIRE_SCHEMA, name: 'wire', maxTokens: 9000, seedText: `${req.seed}:${req.day}` }),
     endingJob: (req) => ({ kind: 'ending', req, system: P.endingSystem, user: P.endingUser(req), schema: tools.ENDING_SCHEMA, name: 'ending', maxTokens: 1500, seedText: `${req.seed}:end` }),
     /** The chat request (OpenAI-compatible); `structured` false asks for JSON in the prompt instead. */
@@ -135,6 +146,10 @@ export function writer(game) {
       if (job.kind === 'wire') {
         const stories = tools.repairWire(parseJson(text), job.req.day);
         return stories ? { stories } : null;
+      }
+      if (job.kind === 'local') {
+        const local = tools.repairLocal(parseJson(text), job.req.day);
+        return local ? { local } : null;
       }
       return tools.repairEnding(parseJson(text));
     },

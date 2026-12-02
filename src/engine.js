@@ -11,6 +11,7 @@
 // pressure, money, conscience, wire, report). The country is shared: the readers' opinions and
 // moods (per market), the government, the flags, the elections, GlassBox's maps.
 import { seedFrom, rand, randInt, pick, jitter, weighted } from './rng.js';
+// (seedFrom also gives the reporters' trips their own draws, apart from the game's generator.)
 import { fill as fillText, govName } from './text.js';
 import { storyTools, cap } from './story.js';
 import { cmpTest, newState as gbNewState, addUnit as gbAddUnit, step as gbStep, emit as gbEmit, around as gbAround } from './glassbox.js';
@@ -35,8 +36,10 @@ export function context(game, emit = () => {}) {
     eventsByPhase: {},
     expire: {},
   };
+  C.on = { reporter: [], exposed: [] };
   for (const e of game.script.events) {
-    if (e.onExpire) (C.expire[e.onExpire] = C.expire[e.onExpire] || []).push(e);
+    if (e.on) C.on[e.on].push(e);
+    else if (e.onExpire) (C.expire[e.onExpire] = C.expire[e.onExpire] || []).push(e);
     else (C.eventsByPhase[e.phase] = C.eventsByPhase[e.phase] || []).push(e);
   }
   // Pre-compute map indexes for speed.
@@ -159,6 +162,10 @@ function newDesk(C, st, seat, paper) {
     over: null,
     history: [],
     seenEvents: [],
+    sent: [],          // regions its reporters went to today
+    scoops: {},        // today's exclusives and leaks: story id -> { region, leak, false }
+    known: {},         // what it knows of each region: region id -> a survey (see survey())
+    front: null,       // its last printed front page (public, unlike its report)
   };
   for (const m of soldMarkets(C, desk)) desk.reach[m.id] = Object.fromEntries(W.groupIds.map((g) => [g, R.circulation.startReach]));
   return desk;
@@ -203,6 +210,8 @@ export function newGame(C, { seed = C.W.id, papers = C.W.start.papers, live = nu
   initGlassBox(C, st);
   const lives = liveBySeat(st, live);
   for (const d of desksOf(st)) drawWire(C, st, d, lives[d.seat]);
+  st.trips = { day: st.day, regions: {}, local: null };
+  for (const d of desksOf(st)) surveyHome(C, st, d);
   if (st.seats.length === 1) st.log.push({ t: 'start', live: st.desks[st.seats[0]].wireSource === 'live' ? st.desks[st.seats[0]].wire : null });
   else st.log.push({ t: 'start', papers: [...papers], live: Object.fromEntries(desksOf(st).filter((d) => d.wireSource === 'live').map((d) => [d.seat, d.wire])) });
   C.emit('start', { seed: st.seed, papers: [...papers] });
@@ -387,6 +396,15 @@ export function meets(C, st, desk, when) {
 // ---------------------------------------------------------------------------------------------
 // The wire
 
+/** Is a story drawn on an outlet's daily wire? Local stories only as `[wire] local` says. */
+function onWire(C, desk, s) {
+  if (!s.when || !s.when.regions) return true;
+  const mode = C.R.wire.local;
+  if (mode === 'reporter') return false;
+  if (mode === 'home') return s.when.regions.includes(C.W.papers[desk.paper].home);
+  return true;
+}
+
 function drawWire(C, st, desk, live) {
   const Wr = C.R.wire;
   if (Array.isArray(live) && live.length) {
@@ -399,11 +417,11 @@ function drawWire(C, st, desk, live) {
   const used = new Set(desk.used);
   const recent = new Map();
   desk.recentTopics.slice(-Wr.recentDays).flat().forEach((t) => recent.set(t, (recent.get(t) || 0) + 1));
-  let pool = C.bank.stories.filter((s) => !used.has(s.id) && meets(C, st, desk, s.when));
+  let pool = C.bank.stories.filter((s) => !used.has(s.id) && onWire(C, desk, s) && meets(C, st, desk, s.when));
   const n = Wr.count[0] + randInt(st, Wr.count[1] - Wr.count[0] + 1);
   if (pool.length < n * Wr.lowPool) {
     const printed = new Set(desk.history.flatMap((h) => h.printed || []));
-    const again = desk.used.filter((id) => !printed.has(id)).map((id) => C.bank.byId.get(id)).filter((s) => s && meets(C, st, desk, s.when));
+    const again = desk.used.filter((id) => !printed.has(id)).map((id) => C.bank.byId.get(id)).filter((s) => s && onWire(C, desk, s) && meets(C, st, desk, s.when));
     pool = pool.concat(again.slice(0, n * Wr.reuse));
   }
   const picked = [];
@@ -540,6 +558,11 @@ function resolveDay(C, st) {
   const prevPos = groupPositions(C, st);
   const ed = new Map();
   for (const desk of live) {
+    // A source's offer not taken by the time the page goes to press walks away.
+    if (desk.pending && desk.pending.kind === 'leak') desk.pending = null;
+    for (const sc of Object.values(desk.scoops || {})) {
+      if (!sc.leak) sc.shared = ((st.trips && st.trips.regions[sc.region]) ? st.trips.regions[sc.region].seats.length : 0) > 1;
+    }
     const layout = desk.page || {};
     const list = placed(C, st, desk, layout);
     const rep = { day: st.day, lines: [], events: [], moves: [], election: null };
@@ -580,7 +603,9 @@ function resolveDay(C, st) {
           const follows = info.interests.includes(p.story.topic);
           const named = p.story.groups.includes(id);
           const f = follows && named ? Rc.both : follows || named ? 1 : Rc.offTopic;
-          if (m.place === null) interest += p.w * (p.story.importance / 5) * f;
+          const sc = desk.scoops && desk.scoops[p.story.id];
+          if (sc) interest += p.w * (p.story.importance / 5) * f * (m.place === null ? 1 : local(p.story.topic)) * scoopFactor(C, sc, m, id);
+          else if (m.place === null) interest += p.w * (p.story.importance / 5) * f;
           else interest += p.w * (p.story.importance / 5) * f * local(p.story.topic);
           const mm = Math.min(1, norm(C, p.lean));
           agree += p.w * mm * (Rc.agreeRadius - dist(C, p.lean, g.pos));
@@ -694,6 +719,18 @@ function resolveDay(C, st) {
 
   // The night.
   const N = { ed, skip: new Set(), metrics: {}, aliveAtStart: new Set(live) };
+  // A leak printed that turns out false: found out tonight (the game's `on exposed` events).
+  for (const desk of live) {
+    for (const p of ed.get(desk).list) {
+      const sc = desk.scoops && desk.scoops[p.story.id];
+      if (!sc || !sc.leak || !sc.false) continue;
+      sc.exposed = true;
+      const place = C.W.regionIds.indexOf(sc.region);
+      const extra = { region: regionName(C, sc.region), headline: fill(C, st, desk, p.slant.headline) };
+      for (const e of C.on.exposed) runEvent(C, st, N, e, desk, place < 0 ? null : place, new Set(), extra);
+      N.metrics.Exposed = (N.metrics.Exposed || 0) + 1;
+    }
+  }
   night(C, st, N);
 
   // The reports.
@@ -724,6 +761,7 @@ function resolveDay(C, st) {
     snap.headline = e.lead ? fill(C, st, desk, e.lead.slant.headline) : null;
     desk.history.push(snap);
     rep.metrics = editionMetrics(C, st, desk, e, N);
+    desk.front = frontOf(C, st, desk, e.list);
     desk.report = rep;
     desk.page = null;
     out[desk.seat] = rep;
@@ -796,13 +834,13 @@ function runPhase(C, st, N, phase) {
 }
 
 /** Tries an event for one subject: its conditions, in order, then its effects. True if it fired. */
-function runEvent(C, st, N, e, desk, placeIx, groups) {
+function runEvent(C, st, N, e, desk, placeIx, groups, extra = {}) {
   if (e.group && groups.has(e.group)) return false;
   const seen = desk ? desk.seenEvents : st.seenEvents;
   const onceKey = placeIx === null ? e.name : `${e.name}@${placeIx}`;
   if (e.once && seen.includes(onceKey)) return false;
   if (e.every > 1 && st.day % e.every !== 0) return false;
-  const S = { desk, place: placeIx === null && desk ? homePlace(C, desk) : placeIx, extra: {}, N, e };
+  const S = { desk, place: placeIx === null && desk ? homePlace(C, desk) : placeIx, extra: { ...extra }, N, e };
   for (const c of e.conds) if (!test(C, st, S, c)) return false;
   if (e.group) groups.add(e.group);
   if (e.once) seen.push(onceKey);
@@ -838,6 +876,7 @@ function quantity(C, st, S, q) {
     case 'circulation': return d.circulation;
     case 'sales': return d.sales;
     case 'offers': return d.offers;
+    case 'rivals': return rivals(C, st, d).length;
     default: throw new Error(`unknown quantity ${q}`);
   }
 }
@@ -998,7 +1037,9 @@ function apply(C, st, S, x) {
       break;
     }
     case 'hire': {
-      const to = pick(st, rivals(C, st, d));
+      const free = rivals(C, st, d);
+      if (!free.length) break;      // nobody left to hire them (the script checks `rivals` first)
+      const to = pick(st, free);
       S.extra.old = W.papers[d.paper].name;
       switchPaper(C, st, d, to, x.favour);
       d.offers += 1;
@@ -1008,6 +1049,7 @@ function apply(C, st, S, x) {
     case 'sell': {
       const taken = new Set(desksOf(st).map((dd) => dd.owner.id));
       const buyers = W.buyers.filter((b) => b !== d.owner.id && (st.seats.length === 1 || !taken.has(b)));
+      if (!buyers.length) break;
       const b = pick(st, buyers);
       S.extra.old = W.owners[d.owner.id].name;
       d.owner = { id: b, line: { ...W.owners[b].line }, interest: { ...W.owners[b].interest }, favor: x.favour, warnings: 0, lastWarn: st.day };
@@ -1017,15 +1059,19 @@ function apply(C, st, S, x) {
       break;
     }
     case 'offer': {
-      const to = pick(st, rivals(C, st, d));
+      const free = rivals(C, st, d);
+      if (!free.length) break;
+      const to = pick(st, free);
       d.offers += 1;
       const owner = W.owners[W.papers[to].owner];
-      d.pending = { kind: 'offer', paper: to };
+      d.pending = st.seats.length === 1 ? { kind: 'offer', paper: to } : { kind: 'offer', paper: to, day: st.day };
       Object.assign(S.extra, { rival: W.papers[to].name, rivalOwner: owner.name, rivalDesc: owner.desc });
       raise(C, st, S, x.id, { choices: C.script.decisions.filter((k) => k.for === 'offer') });
       break;
     }
-    case 'join': if (d.pending && d.pending.paper) switchPaper(C, st, d, d.pending.paper, x.favour); break;
+    case 'join': if (d.pending && d.pending.paper && rivals(C, st, d).includes(d.pending.paper)) switchPaper(C, st, d, d.pending.paper, x.favour); break;
+    case 'leak': leak(C, st, S, x); break;
+    case 'take': take(C, st, d); break;
     case 'skip': for (const p of x.phases) S.N.skip.add(p); break;
     case 'map': {
       const k = C.gb.map(x.map);
@@ -1207,18 +1253,29 @@ export function nextDay(C, st, opts = {}) {
   const choices = typeof opts.choices === 'string' ? { [st.seats[0]]: opts.choices } : (opts.choices || {});
   const answers = {};
   for (const d of alive(st)) {
+    // Playing together, an offer made tonight waits for its editor's answer through the next day
+    // (`decide`); one still open a day later gets the default.
+    if (opts.defer && d.pending && !choices[d.seat] && d.pending.day === st.day) continue;
     const defaultName = (C.script.decisions.find((k) => d.pending && k.for === d.pending.kind && k.default) || {}).name || 'decline';
     const answer = d.pending ? (choices[d.seat] || defaultName) : null;
     if (answer) { choose(C, st, d, answer); answers[d.seat] = answer; }
   }
   st.day += 1;
+  for (const d of desksOf(st)) { d.sent = []; d.scoops = {}; }
   for (const d of alive(st)) drawWire(C, st, d, live[d.seat]);
+  st.trips = { day: st.day, regions: {}, local: opts.local ? clone(opts.local) : null };
+  for (const d of alive(st)) surveyHome(C, st, d);
   st.phase = 'layout';
   if (st.seats.length === 1) {
     const d = st.desks[st.seats[0]];
-    st.log.push({ t: 'next', day: st.day, live: d.wireSource === 'live' ? d.wire : null, choice: answers[d.seat] || null });
+    const entry = { t: 'next', day: st.day, live: d.wireSource === 'live' ? d.wire : null, choice: answers[d.seat] || null };
+    if (opts.local) entry.local = clone(opts.local);
+    st.log.push(entry);
   } else {
-    st.log.push({ t: 'next', day: st.day, live: Object.fromEntries(alive(st).filter((d) => d.wireSource === 'live').map((d) => [d.seat, d.wire])), choices: answers });
+    const entry = { t: 'next', day: st.day, live: Object.fromEntries(alive(st).filter((d) => d.wireSource === 'live').map((d) => [d.seat, d.wire])), choices: answers };
+    if (opts.local) entry.local = clone(opts.local);
+    if (opts.defer) entry.defer = true;
+    st.log.push(entry);
   }
   C.emit('day', { day: st.day });
   return st;
@@ -1234,7 +1291,9 @@ export function replay(C, seed, log) {
     else if (a.t === 'place') place(C, st, a.seat, a.slot, a.story, a.slant);
     else if (a.t === 'unplace') unplace(C, st, a.seat, a.slot);
     else if (a.t === 'resolve') resolve(C, st);
-    else if (a.t === 'next') nextDay(C, st, { live: a.live, choices: a.choices || (a.choice ? { [st.seats[0]]: a.choice } : {}) });
+    else if (a.t === 'next') nextDay(C, st, { live: a.live, choices: a.choices || (a.choice ? { [st.seats[0]]: a.choice } : {}), local: a.local, defer: a.defer });
+    else if (a.t === 'send') send(C, st, a.seat, a.region, { story: a.live });
+    else if (a.t === 'choose') decide(C, st, a.seat, a.decision);
   }
   return st;
 }
@@ -1350,6 +1409,272 @@ export function compact(C, st, day = st.day + 1, seat) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Reporters: a trip to a region each morning, its exclusive, a source's leak, what one knows
+
+const regionName = (C, id) => { const r = C.W.regions.find((x) => x.id === id); return r ? r.name : id; };
+
+/** How much better an exclusive sells to group `g` in market `m` (see [reporters]). */
+function scoopFactor(C, sc, m, g) {
+  const R = C.R.reporters;
+  const share = sc.shared ? R.shared : 1;
+  let k = 1 + R.exclusive * share;
+  if (m.id === sc.region) k += R.local * share;
+  else if (m.id === '*') {
+    const r = C.W.regions.find((x) => x.id === sc.region);
+    const size = C.W.groups[g].size;
+    if (r && size) k += R.local * share * (r.population[g] || 0) / size;
+  }
+  return k;
+}
+
+/** Does a local story fit the country today (its conditions, but not an outlet's)? */
+function fitsCountry(C, st, when) {
+  if (!when) return true;
+  const inR = (x, r) => !r || (x >= r[0] && x <= r[1]);
+  for (const a of C.axes) if (!inR(st.gov.line[a], when[`gov${cap(a)}`])) return false;
+  if (!inR(st.day, when.day)) return false;
+  const country = (f) => !C.W.flags[f] || C.W.flags[f].scope !== 'outlet';
+  if (when.flags && !when.flags.filter(country).every((f) => st.flags[f] > 0)) return false;
+  if (when.noFlags && when.noFlags.filter(country).some((f) => st.flags[f] > 0)) return false;
+  return true;
+}
+
+/** The archive's local stories from a region that fit the country today. */
+export function localStories(C, st, region) {
+  return C.bank.stories.filter((s) => s.when && s.when.regions && s.when.regions.includes(region) && fitsCountry(C, st, s.when));
+}
+
+/** A draw of its own for a trip (so a trip never moves the game's generator). */
+const tripPick = (st, key, list) => list[seedFrom(`${st.seed}:${key}`) % list.length];
+
+/** The story a region gives a reporter today: the same for every reporter who goes there. */
+function tripStory(C, st, desk, region, live) {
+  const trip = st.trips.regions[region];
+  if (trip) return trip.story;
+  if (live) return clone(live);
+  if (st.trips.local && st.trips.local[region]) return clone(st.trips.local[region]);
+  const all = localStories(C, st, region);
+  const handed = new Set(st.scooped || []);
+  const used = new Set(desk.used);
+  let pool = all.filter((s) => !handed.has(s.id) && !used.has(s.id));
+  if (!pool.length) pool = all.filter((s) => !used.has(s.id));
+  if (!pool.length) pool = all;
+  return pool.length ? clone(tripPick(st, `trip:${st.day}:${region}`, pool)) : null;
+}
+
+/**
+ * Sends one of an outlet's reporters to a region (a command, in the morning: the layout phase).
+ * The trip comes back at once with the region's story of the day, an exclusive (shared with any
+ * other outlet whose reporter went there too), refreshes what the outlet knows of the region, and
+ * may bring a source with a leak (the game's `on reporter` events). `opts.story`: a live story
+ * written for this trip, in the bank's shape. Returns { story, shared, leak }.
+ */
+export function send(C, st, seat, region, opts = {}) {
+  if (st.phase !== 'layout') throw new Error('reporters go out in the morning, before the page is printed');
+  const desk = deskOf(st, seat);
+  if (desk.over) throw new Error(`${seat}'s game is over`);
+  const R = C.R.reporters;
+  if (!R.perDay) throw new Error('this world has no reporters');
+  if (!C.W.regionIds.includes(region)) throw new Error(`there is no region ${region}`);
+  desk.sent = desk.sent || [];
+  desk.scoops = desk.scoops || {};
+  if (desk.sent.length >= R.perDay) throw new Error(`${seat} has no reporter left today`);
+  if (desk.sent.includes(region)) throw new Error(`${seat}'s reporter is already in ${region}`);
+  if (!st.trips || st.trips.day !== st.day) st.trips = { day: st.day, regions: {}, local: null };
+  const live = opts.story && C.tools.checkStory(opts.story).length === 0 ? opts.story : null;
+  const story = tripStory(C, st, desk, region, live);
+  desk.sent.push(region);
+  const trip = st.trips.regions[region] || (st.trips.regions[region] = { story, seats: [] });
+  trip.seats.push(desk.seat);
+  if (story) {
+    // (A story already on the wire, when the region has no other, becomes the reporter's own.)
+    if (!desk.wire.some((s) => s.id === story.id)) desk.wire.push(clone(story));
+    if (!desk.used.includes(story.id)) desk.used.push(story.id);
+    desk.scoops[story.id] = { region };
+    st.scooped = st.scooped || [];
+    if (!st.scooped.includes(story.id)) st.scooped.push(story.id);
+  }
+  for (const d of desksOf(st)) for (const sc of Object.values(d.scoops || {})) if (!sc.leak && sc.region === region) sc.shared = trip.seats.length > 1;
+  desk.known = desk.known || {};
+  desk.known[region] = survey(C, st, region, desk);
+  st.log.push(live ? { t: 'send', seat: desk.seat, day: st.day, region, live: clone(live) } : { t: 'send', seat: desk.seat, day: st.day, region });
+  // A source may be waiting there.
+  const place = C.W.regionIds.indexOf(region);
+  const N = { ed: new Map(), skip: new Set(), metrics: {}, aliveAtStart: new Set([desk]) };
+  for (const e of C.on.reporter) runEvent(C, st, N, e, desk, place, new Set(), { region: regionName(C, region) });
+  C.emit('reporter', { seat: desk.seat, day: st.day, region, story: story ? story.id : null, shared: trip.seats.length > 1 });
+  return { story, shared: trip.seats.length > 1, leak: desk.pending && desk.pending.kind === 'leak' ? desk.pending : null };
+}
+
+/** `do leak <event> <p>`: a source in the reporter's region offers a story, false with chance p. */
+function leak(C, st, S, x) {
+  const d = S.desk;
+  const region = C.W.regions[S.place];
+  if (!region || d.pending) return;
+  const trip = st.trips && st.trips.regions[region.id];
+  const taken = new Set([...d.used, ...(trip && trip.story ? [trip.story.id] : [])]);
+  const pool = localStories(C, st, region.id).filter((s) => !taken.has(s.id));
+  if (!pool.length) return;
+  const story = clone(pick(st, pool));
+  const isFalse = rand(st) < x.p;
+  const t = C.bank.texts[x.id];
+  const extra = { region: region.name, ...S.extra };
+  const text = t ? (Array.isArray(t.text) ? pick(st, t.text) : t.text) : x.id;
+  d.pending = {
+    kind: 'leak', day: st.day, region: region.id, story, false: isFalse, id: x.id,
+    title: fill(C, st, d, t ? t.title : x.id, extra), text: fill(C, st, d, text, extra),
+    choices: C.script.decisions.filter((k) => k.for === 'leak').map((k) => ({ id: k.name, label: fill(C, st, d, k.label, extra) })),
+  };
+  C.emit('event', { seat: d.seat, day: st.day, id: x.id, title: d.pending.title, text: d.pending.text });
+}
+
+/** `do take`: the leaked story goes on today's wire. */
+function take(C, st, d) {
+  const p = d.pending;
+  if (!p || p.kind !== 'leak' || !p.story) return;
+  if (!d.wire.some((s) => s.id === p.story.id)) d.wire.push(clone(p.story));
+  if (!d.used.includes(p.story.id)) d.used.push(p.story.id);
+  d.scoops = d.scoops || {};
+  d.scoops[p.story.id] = { region: p.region, leak: true, false: p.false };
+}
+
+/**
+ * Answers an outlet's open choice now, in the day (a command): a source's leak, or (playing
+ * together) a rival's offer. Throws if there is nothing to answer or no such decision.
+ */
+export function decide(C, st, seat, name) {
+  if (st.phase !== 'layout') throw new Error('choices are answered in the day');
+  const desk = deskOf(st, seat);
+  if (!desk.pending) throw new Error(`${seat} has nothing to decide`);
+  if (!C.script.decisions.some((k) => k.for === desk.pending.kind && k.name === name)) throw new Error(`no decision ${name} for ${desk.pending.kind}`);
+  const kind = desk.pending.kind;
+  choose(C, st, desk, name);
+  st.log.push({ t: 'choose', seat: desk.seat, day: st.day, decision: name });
+  return kind;
+}
+
+/** What an outlet learns of a region: its people, their mood, unrest, interest, the papers there. */
+function survey(C, st, region, me) {
+  const W = C.W;
+  const r = W.regions.find((x) => x.id === region);
+  const place = W.regionIds.indexOf(region);
+  const m = st.markets[region] ? region : '*';
+  const groups = {};
+  for (const g of W.groupIds) {
+    const pop = r.population[g] || 0;
+    if (!pop) continue;
+    const x = st.markets[m][g];
+    groups[g] = { pop, pos: { ...x.pos }, mood: x.mood };
+  }
+  const mapAt = (id) => { const k = C.gb.map(id); return k === null ? null : r3(st.gb.maps[k][place]); };
+  const interest = {};
+  for (const t of W.topicIds) { const v = mapAt(`Interest.${t}`); if (v) interest[t] = v; }
+  const papers = {};
+  for (const d of desksOf(st)) {
+    const sold = sells(C, d, { id: m === '*' ? '*' : region });
+    if (!sold && d !== me) continue;
+    const by = d.report && d.report.metrics ? d.report.metrics.sales.byRegion : null;
+    const lead = d.front && d.front.items.find((x) => x.slot === W.leadSlot);
+    papers[d.seat] = { paper: d.paper, sold, sales: sold && by && by[region] !== undefined ? by[region] : null, lead: lead ? lead.headline : null, over: !!d.over };
+  }
+  return { day: st.day, groups, unrest: mapAt('Unrest'), interest, papers };
+}
+
+function surveyHome(C, st, desk) {
+  const home = C.W.papers[desk.paper].home;
+  if (!home || !C.W.regionIds.includes(home)) return;
+  desk.known = desk.known || {};
+  desk.known[home] = survey(C, st, home, desk);
+}
+
+/**
+ * What an outlet knows of every region: { region: { ...survey, age, current, home } } (age in
+ * days, null if never seen). Its home region is always current.
+ */
+export function knowledge(C, st, seat) {
+  const desk = deskOf(st, seat);
+  const home = C.W.papers[desk.paper].home;
+  const out = {};
+  for (const r of C.W.regions) {
+    const k = (desk.known || {})[r.id];
+    const age = k ? st.day - k.day : null;
+    out[r.id] = { ...(k || {}), age, home: r.id === home, current: r.id === home || (age !== null && age <= C.R.reporters.fresh), sent: (desk.sent || []).includes(r.id) };
+  }
+  return out;
+}
+
+/** An outlet's printed page, as the other outlets see it the next morning. */
+function frontOf(C, st, desk, list) {
+  return {
+    day: st.day,
+    paper: desk.paper,
+    items: list.map((p) => {
+      const sc = desk.scoops && desk.scoops[p.story.id];
+      return {
+        slot: p.slot.id, story: p.story.id, topic: p.story.topic, importance: p.story.importance,
+        headline: fill(C, st, desk, p.slant.headline), lede: fill(C, st, desk, p.slant.lede), label: p.slant.label,
+        spin: p.slant.spin, gov: p.slant.gov,
+        scoop: sc ? (sc.leak ? 'leak' : sc.shared ? 'shared' : 'exclusive') : null, region: sc ? sc.region : null, exposed: !!(sc && sc.exposed),
+      };
+    }),
+  };
+}
+
+/** Every outlet's last printed front page: public, unlike their reports. */
+export const frontPages = (st) => desksOf(st).filter((d) => d.front).map((d) => ({ seat: d.seat, over: d.over ? d.over.cause : null, ...clone(d.front) }));
+
+// ---------------------------------------------------------------------------------------------
+// Scores: who did best, by readers, credibility, the owner's line, or a mix
+
+export const SCORINGS = ['readers', 'cred', 'line', 'mix'];
+
+/**
+ * The outlets ranked by a scoring: "readers" (copies sold over the game), "cred" (mean
+ * credibility, times the share of the game survived), "line" (how far the country's mean opinion
+ * came toward the owner's line over the game: 0.5 for not at all, 1 for [scoring] line_range
+ * nearer, 0 for as much further; times the same share) or "mix" ([scoring] mix's weights, readers
+ * counted against the best). Returns [{ seat, paper, rank, score, readers, cred, line, days, over }].
+ */
+export function standings(C, st, scoring = 'mix') {
+  if (!SCORINGS.includes(scoring)) throw new Error(`no scoring ${scoring} (${SCORINGS.join(', ')})`);
+  const Rs = C.R.scoring;
+  const mean = meanOpinion(C, st);
+  const rows = desksOf(st).map((d) => {
+    const eds = d.history.slice(1);
+    const days = eds.length;
+    const survived = days / C.W.days;
+    const readers = eds.reduce((a, h) => a + h.circulation, 0);
+    const cred = days ? eds.reduce((a, h) => a + h.cred, 0) / days : d.cred;
+    // How far the country came toward the owner's line over the game (half: it did not move).
+    const moved = dist(C, meanOf(C, d.history[0].groups), d.owner.line) - dist(C, mean, d.owner.line);
+    const line = clamp(0.5 + moved / Rs.lineRange, 0, 1);
+    return { seat: d.seat, paper: d.paper, readers, cred: r3(cred * survived), line: r3(line * survived), days, over: d.over ? d.over.cause : null };
+  });
+  const best = Math.max(1, ...rows.map((x) => x.readers));
+  const [a, b, c] = Rs.mix;
+  for (const x of rows) {
+    x.score = scoring === 'readers' ? x.readers : scoring === 'cred' ? x.cred : scoring === 'line' ? x.line
+      : r3((a * (x.readers / best) + b * x.cred + c * x.line) / ((a + b + c) || 1));
+  }
+  rows.sort((x, y) => y.score - x.score || st.seats.indexOf(x.seat) - st.seats.indexOf(y.seat));
+  rows.forEach((x, i) => { x.rank = i > 0 && rows[i - 1].score === x.score ? rows[i - 1].rank : i + 1; });
+  return rows;
+}
+
+/** A short fingerprint of the whole state (16 hex digits), to check that two browsers agree. */
+export function fingerprint(st) {
+  const s = JSON.stringify(st);
+  let h1 = 0x811c9dc5; let h2 = 0x9747b28c;
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0;
+    h2 ^= h2 >>> 13;
+  }
+  return h1.toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
+
+// ---------------------------------------------------------------------------------------------
 // A view of one outlet, for a game's interface
 
 /** Everything an interface draws for one outlet, in the shape a one-paper game is used to. */
@@ -1365,5 +1690,6 @@ export function view(C, st, seat) {
     groups, cred: desk.cred, circulation: desk.circulation, you: desk.you,
     flags: { ...st.flags, ...desk.flags }, wire: desk.wire, wireSource: desk.wireSource, pending: desk.pending,
     report: desk.report, over: desk.over, history: desk.history, offers: desk.offers, sales: desk.sales,
+    sent: desk.sent || [], scoops: desk.scoops || {}, front: desk.front || null, page: desk.page || null,
   };
 }
