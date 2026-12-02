@@ -60,13 +60,27 @@ The same on every path (`src/generate.js`, shared by the browser and the relay):
 
 Everything stays fictional, even-handed, non-defamatory and suitable for a general audience: the prompts say so, and the checks enforce what can be checked.
 
+**Local stories.** A reporter's trip can bring back a story written live for its region: the same writer asks for "one local news story from each of these places" (one place for a one-outlet game's trip, every region for a game played online), with each story's place as a field of the schema; each is repaired like a wire story and gets the id `local-<day>-<region>` (`wire.scoop(st, seat, region)`, `wire.fetchLocal(state, regions)`, the relay's `POST /local`).
+
 ## The relay
 
 Optional: a small Node 22 service (`relay/server.mjs`, the `openai` package) that holds the game's own key and writes the wire for players who have not connected theirs. It loads a game folder (`GAME_DIR`) for the world, the voice and the story rules.
 
 - `POST /wire` takes the compact state and returns `{ stories: [...] }` in the game's story shape.
+- `POST /local` takes the compact state and `regions` (names or ids) and returns `{ stories: [...] }`, one from each, with its `region`.
 - `POST /ending` takes the game's summary and returns `{ title, paragraphs }`.
-- `GET /healthz`: the game, the model, whether structured output is on, today's count of model calls.
+- `POST /store` and `GET /wire/<key>`: the story store (below).
+- `GET /healthz`: the game, the model (none without a key), whether it has a key, the store, today's count of model calls, what it stored and served.
+
+**Without a key** the relay runs as a store only: `/wire`, `/local` and `/ending` answer 503 (or from the cache of answers a key once filled), and the game uses the player's own key or the archive.
+
+### The story store
+
+For games played online (see [Multiplayer](multiplayer.html#the-live-wire-online)): a day's wires are too big for a room's command, so the host's browser puts them in the store and shares their key.
+
+- `POST /store` takes `{ v: 1, world, day, wires: { <outlet>: [8-12 stories] }, local: { <region>: story } }`. Every story is checked against the world's story rules, as the archive's are (no conditions; the ids the game gives live stories: `live-<day>-<n>`, `local-<day>-<region>`); the document is rebuilt in one fixed shape, so the same stories always make the same text, and kept under the SHA-256 of that text. It answers `{ key, day }`.
+- `GET /wire/<key>` gives the text back as it was stored (immutable, cacheable); the browser checks that its hash is the key.
+- The same origins as the rest; its own rate limits per IP (`STORE_PER_IP` stores and `FETCH_PER_IP` fetches per window); a size limit (`STORE_BODY`); kept in memory (`STORE_MAX`) and on a volume (`STORE_DIR`), so a game can be rebuilt from its room's log after a restart. It never calls the model, and needs no key.
 
 **Trust.** Only the game's origins may call it (exact origins, `https://*.domain` for subdomains, `http://localhost` and `http://127.0.0.1` on any port for tests); CORS answers echo only those. Each IP and the whole service have rate limits; answers are cached by a hash of the request, so the same state and seed reuse the answer. It never logs the key or players' requests; the key is read from the Docker secret file `/run/secrets/openrouter_key` (or `OPENROUTER_API_KEY`).
 
@@ -82,13 +96,17 @@ Optional: a small Node 22 service (`relay/server.mjs`, the `openai` package) tha
 | `ALLOWED_ORIGINS` | `https://ingmmo.com`, Wavedash's and itch.io's subdomains, localhost | comma-separated |
 | `STRUCTURED` | `auto` | `json_schema`, `prompt`, or `auto` (falls back if refused) |
 | `MAX_BODY` | 16384 | bytes |
+| `STORE_DIR` / `STORE_MAX` | none / 2000 | the story store: on a volume, and wires kept in memory |
+| `STORE_BODY` | 393216 | bytes a stored wire may take |
+| `STORE_PER_IP` / `FETCH_PER_IP` | 120 / 1200 | stores and fetches per IP per window |
 
 A wire is about 3,000 tokens in and 6,000-8,000 out; multiply by the model's price to size `DAILY_CAP`.
 
-**Deploying.** `relay/Dockerfile` builds from a folder that holds the engine as `opencolumns/` and the game as `game/`. A game can keep its own Dockerfile: Column Inches builds the engine's relay from `vendor/opencolumns` with its `game/`, and deploys it as a Docker Swarm stack behind Traefik (`deploy/stack.yml`, `tools/deploy-relay.sh`, host `columninches.fantasymaps.org`, secret `openrouter_key`).
+**Deploying.** `relay/Dockerfile` builds from a folder that holds the engine as `opencolumns/` and the game as `game/`. A game can keep its own Dockerfile: Column Inches builds the engine's relay from `vendor/opencolumns` with its `game/`, and deploys it as a Docker Swarm stack behind Traefik (`deploy/stack.yml`, `tools/deploy-relay.sh`, host `columninches.fantasymaps.org`). As it ships it is a store only, with no secret; `deploy/stack.keyed.yml` on top adds the key (the secret `openrouter_key`).
 
 ```sh
+sh tools/deploy-relay.sh                    # the store only
 printf %s 'sk-or-v1-…' | docker secret create openrouter_key -
-sh tools/deploy-relay.sh
+RELAY_KEYED=1 sh tools/deploy-relay.sh      # with the game's own key
 curl https://columninches.fantasymaps.org/healthz
 ```

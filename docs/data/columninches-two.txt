@@ -1,0 +1,88 @@
+Column Inches: 30 games per run, lantern + clarion
+
+== partisan vs balanced
+lantern (partisan) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 0.87  ▁▁▂▃▄▄▄▄▅▅▅▅▅▅▅▆▆▆▇▇▇▇▇▇▇▇▇███  (0.716 -> 0.872)
+  circulation 20934  ▂▃▄▅▇▇▇█▇▇▇▇▇▇██▇█▇▆▇▇▅▄▃▁▂▂▂▁
+  spin 0.083  conscience 100  savings 198  max pressure 2  min favour 41  sales 1.2  offers 0.97
+  opinion moved 0.135: market 16, order 9, state 3, none 2
+clarion (balanced) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 1  ▁▁▂▂▃▃▄▄▄▅▅▅▆▆▆▆▇▇▇▇▇▇████████  (0.72 -> 0.997)
+  circulation 22272  ▃▄▅▆▇▆▆▇▇▆▇▇▇█████▆▆▆▆▅▄▄▁▂▂▃▁
+  spin 0.014  conscience 100  savings 185  max pressure 0  min favour 19  sales 1.03  offers 1.37
+  opinion moved 0.135: market 16, order 9, state 3, none 2
+  first place (readers / cred / line / mix): lantern 4/0/23/15, clarion 26/30/12/15
+  elections (1.63 changes a game, 0 juntas): day 10: Steadfast+Hearth 19, Commonweal+Hearth 8, Steadfast+Free Exchange 2, Commonweal+Free Exchange 1 | day 19: Steadfast+Hearth 2, Commonweal+Hearth 1 | day 20: Steadfast+Hearth 19, Hearth+Steadfast 3, Commonweal+Hearth 2, Steadfast 2, Steadfast+Free Exchange 1 | day 29: Steadfast 2, Hearth+Steadfast 1, Steadfast+Hearth 1 | day 30: Steadfast+Hearth 13, Steadfast 6, Hearth+Steadfast 3, Hearth 2, Commonweal+Hearth 2
+
+== balanced vs partisan
+lantern (balanced) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 1  ▁▂▂▃▃▃▄▄▅▅▅▅▆▆▆▆▇▇▇▇▇█████████  (0.721 -> 0.998)
+  circulation 21260  ▁▃▄▄▅▅▆▆▆▇▇▇▇▆▆▇▇██▇▇▇▇▅▄▃▂▃▂▁
+  spin 0.011  conscience 100  savings 180  max pressure 0  min favour 21  sales 1.07  offers 0.9
+  opinion moved 0.144: state 15, order 14, market 1
+clarion (partisan) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 0.79  ▂▂▂▂▂▁▁▁▂▁▁▂▂▂▂▂▃▃▃▄▄▅▅▆▆▇▇▇██  (0.699 -> 0.792)
+  circulation 20324  ▅▆▆▆▇▇▇▇██▇▇▇▆▆▅▅▅▅▄▅▄▃▂▂▂▁▁▂▁
+  spin 0.113  conscience 98  savings 197  max pressure 1  min favour 42  sales 0.97  offers 0.8
+  opinion moved 0.144: state 15, order 14, market 1
+  first place (readers / cred / line / mix): lantern 25/30/8/10, clarion 5/0/22/20
+  elections (1.73 changes a game, 0 juntas): day 10: Hearth+Steadfast 23, Commonweal+Hearth 6, Hearth+Commonweal 1 | day 19: Hearth+Steadfast 1 | day 20: Hearth+Steadfast 18, Hearth 9, Commonweal+Hearth 1, Steadfast+Hearth 1 | day 29: Hearth 1 | day 30: Hearth 12, Hearth+Steadfast 11, Commonweal+Hearth 3, Steadfast+Hearth 3
+
+== straight vs partisan
+lantern (straight) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 1  ▁▁▂▂▃▃▄▄▄▅▅▅▅▆▆▆▆▇▇▇▇▇████████  (0.714 -> 0.998)
+  circulation 21350  ▂▃▄▄▅▅▇▇▇██▇▇██▇▇▇▇█▇▇▇▆▄▃▂▁▁▁
+  spin 0.007  conscience 100  savings 182  max pressure 0  min favour 28  sales 1  offers 0.97
+  opinion moved 0.15: order 9, state 18, none 2, market 1
+clarion (partisan) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 0.77  ▁▁▂▁▁▁▁▁▂▂▂▂▂▂▂▃▃▃▃▃▄▄▄▅▅▆▆▆▇█  (0.696 -> 0.766)
+  circulation 20092  ▆▆▆▇██▇▆▇█▇▆▇▆▆▆▇▇▆▆▆▅▄▂▃▂▂▁▂▁
+  spin 0.123  conscience 98  savings 173  max pressure 2  min favour 35  sales 1  offers 0.6
+  opinion moved 0.15: order 9, state 18, none 2, market 1
+  first place (readers / cred / line / mix): lantern 19/30/11/15, clarion 11/0/20/15
+  elections (1.6 changes a game, 0 juntas): day 10: Hearth+Steadfast 20, Commonweal+Hearth 9, Steadfast+Hearth 1 | day 19: Hearth 1 | day 20: Hearth+Steadfast 17, Hearth 11, Steadfast+Hearth 1 | day 29: Hearth 1 | day 30: Hearth+Steadfast 15, Hearth 10, Steadfast+Hearth 2, Steadfast 1, Commonweal+Hearth 1
+
+== partisan vs straight
+lantern (partisan) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 0.87  ▁▂▂▃▄▄▄▅▅▅▅▅▅▆▆▆▆▆▆▇▇▇▇▇▇█████  (0.716 -> 0.871)
+  circulation 21618  ▂▃▅▆▇▅▇▆▇▇▆▇▆▇▇▆▇▇█▇▇█▆▄▃▂▂▁▂▁
+  spin 0.085  conscience 100  savings 207  max pressure 2  min favour 45  sales 1.03  offers 0.9
+  opinion moved 0.138: order 9, state 5, market 15, none 1
+clarion (straight) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 0.99  ▁▂▂▃▃▃▄▄▅▅▅▅▆▆▆▇▇▇▇▇▇█████████  (0.721 -> 0.995)
+  circulation 21982  ▃▄▄▅▆▆▆▆▇▇▆▆▇██▇█▇▆▆▅▅▄▄▃▂▁▁▁▂
+  spin 0.006  conscience 100  savings 173  max pressure 0  min favour 16  sales 0.9  offers 1.43
+  opinion moved 0.138: order 9, state 5, market 15, none 1
+  first place (readers / cred / line / mix): lantern 4/0/26/21, clarion 26/30/6/9
+  elections (1.7 changes a game, 0 juntas): day 10: Steadfast+Hearth 20, Commonweal+Hearth 7, Commonweal+Free Exchange 2, Steadfast+Free Exchange 1 | day 19: Steadfast+Hearth 1, Hearth+Steadfast 1 | day 20: Steadfast+Hearth 17, Commonweal+Hearth 4, Hearth+Steadfast 3, Steadfast 3, Steadfast+Free Exchange 1 | day 29: Steadfast+Hearth 1, Hearth 1 | day 30: Steadfast+Hearth 14, Steadfast 5, Commonweal+Hearth 4, Hearth+Steadfast 4, Steadfast+Free Exchange 1
+
+== owner vs partisan
+lantern (owner) endings end 29, fired 1 | days 29.9 (28-30) [0 0 0 0 0 30]
+  credibility 0.13  ███▇▇▇▆▆▆▅▅▅▄▄▄▄▃▃▃▃▂▂▂▂▂▂▁▁▁▁  (0.682 -> 0.128)
+  circulation 12828  ▇███████▇▇▇▆▆▆▆▅▅▅▅▄▄▄▃▃▂▂▂▁▁▁
+  spin 0.251  conscience 1  savings 189  max pressure 10  min favour 41  sales 1.17  offers 0.3
+  opinion moved 0.127: market 10, none 4, order 11, state 5
+clarion (partisan) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 0.83  ▂▁▁▁▁▁▁▁▁▁▂▂▃▃▃▄▄▄▄▅▅▆▆▆▇▇▇▇██  (0.698 -> 0.826)
+  circulation 21536  ▄▅▆▆▇█▆▆▆▇▆▆▇▆▅▅▅▆▆▅▆▆▅▄▃▂▂▁▁▂
+  spin 0.108  conscience 100  savings 199  max pressure 2  min favour 35  sales 1.07  offers 0.9
+  opinion moved 0.127: market 10, none 4, order 11, state 5
+  first place (readers / cred / line / mix): lantern 0/0/13/2, clarion 30/30/20/28
+  elections (1.8 changes a game, 0 juntas): day 10: Hearth+Steadfast 18, Steadfast+Hearth 9, Commonweal+Hearth 3 | day 20: Hearth+Steadfast 14, Steadfast+Hearth 8, Steadfast 3, Commonweal+Hearth 3, Hearth 2 | day 30: Steadfast+Hearth 9, Hearth+Steadfast 8, Hearth 5, Steadfast 4, Commonweal+Hearth 3, Steadfast+Free Exchange 1
+
+== partisan vs owner
+lantern (partisan) endings end 30 | days 30 (30-30) [0 0 0 0 0 30]
+  credibility 0.89  ▁▁▂▃▃▄▄▄▄▄▅▅▅▅▅▆▆▆▆▇▇▇▇▇▇▇████  (0.718 -> 0.891)
+  circulation 21401  ▁▃▃▄▅▅▅▄▆▇▇▇█▇▇▇▆▆▆▅▆▅▅▄▃▃▂▂▁▁
+  spin 0.077  conscience 100  savings 202  max pressure 2  min favour 39  sales 1  offers 0.6
+  opinion moved 0.114: order 10, none 6, market 9, state 5
+clarion (owner) endings end 27, fired 3 | days 29.6 (23-30) [0 0 0 0 1 29]
+  credibility 0.04  ██▇▇▇▆▆▅▅▅▄▄▄▃▃▃▃▂▂▂▂▂▂▁▁▁▁▁▁▁  (0.673 -> 0.029)
+  circulation 12276  ▇█████▇▇▇▇▆▆▆▆▅▅▅▄▄▃▃▃▃▂▂▂▁▁▁▁
+  spin 0.278  conscience 0  savings 168  max pressure 18  min favour 30  sales 1.27  offers 0.1
+  opinion moved 0.114: order 10, none 6, market 9, state 5
+  first place (readers / cred / line / mix): lantern 30/30/22/30, clarion 0/0/9/0
+  elections (2.1 changes a game, 0 juntas): day 10: Hearth+Steadfast 26, Steadfast+Hearth 3, Commonweal+Hearth 1 | day 20: Hearth+Steadfast 17, Steadfast+Hearth 13 | day 30: Steadfast+Hearth 10, Hearth+Steadfast 8, Steadfast 6, Commonweal+Hearth 3, Hearth 2, Commonweal 1
+
+(23.3 s)
+written: /out/columninches-two.json

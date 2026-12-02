@@ -1,0 +1,1707 @@
+{
+ "world": "ardesca",
+ "name": "Column Inches",
+ "games": 30,
+ "papers": [
+  "lantern",
+  "clarion"
+ ],
+ "params": {
+  "model": "regional",
+  "days": "30",
+  "election_every": "10",
+  "campaign_days": "3",
+  "wire_min": "8",
+  "wire_max": "11",
+  "wire_topic_cap": "2",
+  "start_reach": "0.32",
+  "reach_rate": "0.4",
+  "reach_base": "0.12",
+  "reach_interest": "0.55",
+  "reach_agree": "0.15",
+  "reach_cred_base": "0.45",
+  "reach_cred_slope": "0.55",
+  "off_topic": "0.35",
+  "start_cred": "0.7",
+  "spin_cost": "0.1",
+  "straight_gain": "0.02",
+  "missed_big": "0.01",
+  "push": "0.1",
+  "mood_push": "0.08",
+  "start_favour": "60",
+  "owner_weight": "14",
+  "owner_close": "0.4",
+  "owner_sales": "60",
+  "owner_drift": "0.06",
+  "owner_warn": "35",
+  "owner_final": "20",
+  "owner_fired": "8",
+  "owner_warn_gap": "2",
+  "owner_final_fine": "20",
+  "owner_relent": "55",
+  "owner_bonus_at": "85",
+  "owner_bonus": "25",
+  "owner_bonus_gap": "4",
+  "rival_hire_cred": "0.4",
+  "rival_max_hires": "3",
+  "rival_hired_favour": "50",
+  "offer_from": "5",
+  "offer_last": "3",
+  "offer_max": "2",
+  "offer_cred": "0.45",
+  "offer_chance": "0.04",
+  "offer_favour": "60",
+  "offer_bonus": "40",
+  "offer_decline": "4",
+  "sale_from": "7",
+  "sale_max": "2",
+  "sale_chance": "0.05",
+  "sale_low": "15000",
+  "sale_low_chance": "0.12",
+  "sale_favour": "55",
+  "sale_days": "5",
+  "pressure_crit": "6",
+  "pressure_praise": "2",
+  "pressure_decay": "2",
+  "stage_call": "20",
+  "stage_warning": "40",
+  "stage_fine": "55",
+  "stage_censor": "70",
+  "stage_closed": "90",
+  "fine_favour": "10",
+  "fine_savings": "15",
+  "censor_blocks": "-0.4",
+  "censor_days": "99",
+  "coalition_days": "99",
+  "crisis_after": "3",
+  "crisis_chance": "0.03",
+  "crisis_far": "0.9",
+  "crisis_far_chance": "0.07",
+  "crisis_days": "3",
+  "crisis_collapse": "0.5",
+  "snap_days": "3",
+  "crisis_mend": "0.2",
+  "reshuffle_chance": "0.03",
+  "reshuffle_after": "3",
+  "reshuffle_jitter": "0.12",
+  "reshuffle_days": "2",
+  "decree_order": "0.4",
+  "decree_chance": "0.12",
+  "decree_days": "6",
+  "coup_from": "5",
+  "coup_mean": "0.3",
+  "coup_gov": "0.25",
+  "coup_chance": "0.06",
+  "coup_crisis_chance": "0.12",
+  "coup_scale": "0.5",
+  "coup_line": "0.95",
+  "coup_pressure": "50",
+  "coup_stage": "2",
+  "junta_days": "99",
+  "start_savings": "120",
+  "salary": "30",
+  "living": "26",
+  "start_conscience": "70",
+  "events_per_night": "2",
+  "reporters_per_day": "1",
+  "exclusive": "0.4",
+  "exclusive_local": "1",
+  "exclusive_shared": "0.4",
+  "knowledge_fresh": "1",
+  "leak_chance": "0.2",
+  "leak_unrest": "0.35",
+  "leak_false": "0.3",
+  "leak_price": "15",
+  "leak_favour_conscience": "5",
+  "leak_false_cred": "0.07",
+  "leak_false_conscience": "4",
+  "score_readers": "1",
+  "score_cred": "1",
+  "score_line": "1",
+  "score_line_range": "0.25"
+ },
+ "runs": [
+  {
+   "label": "partisan vs balanced",
+   "wins": {
+    "readers": {
+     "lantern": 4,
+     "clarion": 26
+    },
+    "cred": {
+     "lantern": 0,
+     "clarion": 30
+    },
+    "line": {
+     "lantern": 23,
+     "clarion": 12
+    },
+    "mix": {
+     "lantern": 15,
+     "clarion": 15
+    }
+   },
+   "seats": {
+    "lantern": {
+     "strategy": "partisan",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 0.87,
+      "curve": [
+       0.716,
+       0.726,
+       0.742,
+       0.761,
+       0.773,
+       0.779,
+       0.783,
+       0.792,
+       0.798,
+       0.805,
+       0.807,
+       0.812,
+       0.812,
+       0.808,
+       0.814,
+       0.821,
+       0.832,
+       0.835,
+       0.839,
+       0.842,
+       0.844,
+       0.845,
+       0.852,
+       0.854,
+       0.855,
+       0.854,
+       0.856,
+       0.862,
+       0.867,
+       0.872
+      ]
+     },
+     "circulation": {
+      "final": 20934,
+      "curve": [
+       21716,
+       22377,
+       22876,
+       23496,
+       24231,
+       24585,
+       24450,
+       24985,
+       24537,
+       24209,
+       24178,
+       24452,
+       24200,
+       24565,
+       24758,
+       24813,
+       24660,
+       24760,
+       24601,
+       24065,
+       24536,
+       24380,
+       23315,
+       22644,
+       21953,
+       21179,
+       21547,
+       21540,
+       21431,
+       20934
+      ]
+     },
+     "spin": 0.083,
+     "conscience": 100,
+     "savings": 198,
+     "maxPressure": 2,
+     "minFavour": 41,
+     "sales": 1.2,
+     "offers": 0.97,
+     "shift": {
+      "market": 16,
+      "order": 9,
+      "state": 3,
+      "none": 2
+     },
+     "moved": 0.135
+    },
+    "clarion": {
+     "strategy": "balanced",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 1,
+      "curve": [
+       0.72,
+       0.739,
+       0.76,
+       0.778,
+       0.794,
+       0.807,
+       0.82,
+       0.835,
+       0.852,
+       0.868,
+       0.881,
+       0.892,
+       0.9,
+       0.912,
+       0.924,
+       0.929,
+       0.939,
+       0.948,
+       0.957,
+       0.965,
+       0.973,
+       0.977,
+       0.981,
+       0.986,
+       0.989,
+       0.992,
+       0.995,
+       0.997,
+       0.996,
+       0.997
+      ]
+     },
+     "circulation": {
+      "final": 22272,
+      "curve": [
+       23634,
+       24142,
+       24847,
+       25303,
+       26195,
+       25617,
+       25457,
+       25796,
+       26226,
+       25724,
+       26388,
+       25901,
+       26205,
+       26448,
+       26732,
+       26417,
+       26515,
+       26514,
+       25735,
+       25680,
+       25716,
+       25407,
+       24948,
+       24501,
+       24188,
+       22323,
+       22668,
+       22756,
+       23428,
+       22272
+      ]
+     },
+     "spin": 0.014,
+     "conscience": 100,
+     "savings": 185,
+     "maxPressure": 0,
+     "minFavour": 19,
+     "sales": 1.03,
+     "offers": 1.37,
+     "shift": {
+      "market": 16,
+      "order": 9,
+      "state": 3,
+      "none": 2
+     },
+     "moved": 0.135
+    }
+   },
+   "elections": {
+    "10": {
+     "Commonweal+Hearth": 8,
+     "Steadfast+Hearth": 19,
+     "Steadfast+Free Exchange": 2,
+     "Commonweal+Free Exchange": 1
+    },
+    "19": {
+     "Commonweal+Hearth": 1,
+     "Steadfast+Hearth": 2
+    },
+    "20": {
+     "Steadfast+Hearth": 19,
+     "Hearth+Steadfast": 3,
+     "Commonweal+Hearth": 2,
+     "Steadfast": 2,
+     "Steadfast+Free Exchange": 1
+    },
+    "29": {
+     "Steadfast": 2,
+     "Hearth+Steadfast": 1,
+     "Steadfast+Hearth": 1
+    },
+    "30": {
+     "Steadfast+Hearth": 13,
+     "Hearth": 2,
+     "Steadfast": 6,
+     "Hearth+Steadfast": 3,
+     "Commonweal+Hearth": 2
+    }
+   },
+   "changed": 1.63,
+   "juntas": 0,
+   "finalGovernment": {
+    "the Steadfast–Hearth coalition": 14,
+    "the Hearth government": 2,
+    "the Steadfast government": 8,
+    "the Hearth–Steadfast coalition": 4,
+    "the Commonweal–Hearth coalition": 2
+   }
+  },
+  {
+   "label": "balanced vs partisan",
+   "wins": {
+    "readers": {
+     "lantern": 25,
+     "clarion": 5
+    },
+    "cred": {
+     "lantern": 30,
+     "clarion": 0
+    },
+    "line": {
+     "lantern": 8,
+     "clarion": 22
+    },
+    "mix": {
+     "lantern": 10,
+     "clarion": 20
+    }
+   },
+   "seats": {
+    "lantern": {
+     "strategy": "balanced",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 1,
+      "curve": [
+       0.721,
+       0.747,
+       0.767,
+       0.783,
+       0.8,
+       0.818,
+       0.832,
+       0.848,
+       0.861,
+       0.873,
+       0.882,
+       0.889,
+       0.903,
+       0.915,
+       0.926,
+       0.932,
+       0.942,
+       0.952,
+       0.963,
+       0.971,
+       0.975,
+       0.982,
+       0.986,
+       0.988,
+       0.991,
+       0.993,
+       0.994,
+       0.995,
+       0.997,
+       0.998
+      ]
+     },
+     "circulation": {
+      "final": 21260,
+      "curve": [
+       21622,
+       22658,
+       23214,
+       23446,
+       24223,
+       24602,
+       25130,
+       25252,
+       25099,
+       25452,
+       25663,
+       25523,
+       25386,
+       25283,
+       25174,
+       25710,
+       26081,
+       26159,
+       26482,
+       25706,
+       26036,
+       25958,
+       25382,
+       24165,
+       23439,
+       22965,
+       22340,
+       22613,
+       22105,
+       21260
+      ]
+     },
+     "spin": 0.011,
+     "conscience": 100,
+     "savings": 180,
+     "maxPressure": 0,
+     "minFavour": 21,
+     "sales": 1.07,
+     "offers": 0.9,
+     "shift": {
+      "state": 15,
+      "order": 14,
+      "market": 1
+     },
+     "moved": 0.144
+    },
+    "clarion": {
+     "strategy": "partisan",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 0.79,
+      "curve": [
+       0.699,
+       0.701,
+       0.698,
+       0.698,
+       0.698,
+       0.694,
+       0.694,
+       0.696,
+       0.699,
+       0.69,
+       0.692,
+       0.7,
+       0.702,
+       0.705,
+       0.71,
+       0.709,
+       0.715,
+       0.719,
+       0.724,
+       0.73,
+       0.739,
+       0.744,
+       0.752,
+       0.758,
+       0.766,
+       0.773,
+       0.78,
+       0.781,
+       0.788,
+       0.792
+      ]
+     },
+     "circulation": {
+      "final": 20324,
+      "curve": [
+       23403,
+       24182,
+       24313,
+       24605,
+       25784,
+       25708,
+       25224,
+       25181,
+       26285,
+       26038,
+       25166,
+       25042,
+       25388,
+       24752,
+       24241,
+       23707,
+       24073,
+       23992,
+       23308,
+       23122,
+       23913,
+       23193,
+       22149,
+       21524,
+       21537,
+       21016,
+       20582,
+       20407,
+       21028,
+       20324
+      ]
+     },
+     "spin": 0.113,
+     "conscience": 98,
+     "savings": 197,
+     "maxPressure": 1,
+     "minFavour": 42,
+     "sales": 0.97,
+     "offers": 0.8,
+     "shift": {
+      "state": 15,
+      "order": 14,
+      "market": 1
+     },
+     "moved": 0.144
+    }
+   },
+   "elections": {
+    "10": {
+     "Hearth+Steadfast": 23,
+     "Commonweal+Hearth": 6,
+     "Hearth+Commonweal": 1
+    },
+    "19": {
+     "Hearth+Steadfast": 1
+    },
+    "20": {
+     "Hearth": 9,
+     "Hearth+Steadfast": 18,
+     "Commonweal+Hearth": 1,
+     "Steadfast+Hearth": 1
+    },
+    "29": {
+     "Hearth": 1
+    },
+    "30": {
+     "Hearth": 12,
+     "Hearth+Steadfast": 11,
+     "Commonweal+Hearth": 3,
+     "Steadfast+Hearth": 3
+    }
+   },
+   "changed": 1.73,
+   "juntas": 0,
+   "finalGovernment": {
+    "the Hearth government": 13,
+    "the Hearth–Steadfast coalition": 11,
+    "the Commonweal–Hearth coalition": 3,
+    "the Steadfast–Hearth coalition": 3
+   }
+  },
+  {
+   "label": "straight vs partisan",
+   "wins": {
+    "readers": {
+     "lantern": 19,
+     "clarion": 11
+    },
+    "cred": {
+     "lantern": 30,
+     "clarion": 0
+    },
+    "line": {
+     "lantern": 11,
+     "clarion": 20
+    },
+    "mix": {
+     "lantern": 15,
+     "clarion": 15
+    }
+   },
+   "seats": {
+    "lantern": {
+     "strategy": "straight",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 1,
+      "curve": [
+       0.714,
+       0.733,
+       0.752,
+       0.772,
+       0.794,
+       0.813,
+       0.831,
+       0.841,
+       0.848,
+       0.856,
+       0.869,
+       0.879,
+       0.894,
+       0.905,
+       0.915,
+       0.925,
+       0.937,
+       0.947,
+       0.957,
+       0.965,
+       0.973,
+       0.977,
+       0.982,
+       0.987,
+       0.991,
+       0.991,
+       0.992,
+       0.995,
+       0.997,
+       0.998
+      ]
+     },
+     "circulation": {
+      "final": 21350,
+      "curve": [
+       21586,
+       22312,
+       22963,
+       23530,
+       24084,
+       24342,
+       25152,
+       25391,
+       25465,
+       26200,
+       25980,
+       25747,
+       25141,
+       25861,
+       26005,
+       25819,
+       25568,
+       25825,
+       25497,
+       25934,
+       25685,
+       25226,
+       25164,
+       24478,
+       23280,
+       22642,
+       21821,
+       21059,
+       21163,
+       21350
+      ]
+     },
+     "spin": 0.007,
+     "conscience": 100,
+     "savings": 182,
+     "maxPressure": 0,
+     "minFavour": 28,
+     "sales": 1,
+     "offers": 0.97,
+     "shift": {
+      "order": 9,
+      "state": 18,
+      "none": 2,
+      "market": 1
+     },
+     "moved": 0.15
+    },
+    "clarion": {
+     "strategy": "partisan",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 0.77,
+      "curve": [
+       0.696,
+       0.697,
+       0.699,
+       0.693,
+       0.692,
+       0.694,
+       0.695,
+       0.697,
+       0.698,
+       0.699,
+       0.706,
+       0.707,
+       0.706,
+       0.705,
+       0.707,
+       0.708,
+       0.71,
+       0.712,
+       0.711,
+       0.714,
+       0.72,
+       0.723,
+       0.727,
+       0.731,
+       0.736,
+       0.74,
+       0.746,
+       0.75,
+       0.759,
+       0.766
+      ]
+     },
+     "circulation": {
+      "final": 20092,
+      "curve": [
+       23899,
+       24561,
+       24542,
+       25165,
+       25960,
+       25681,
+       25281,
+       24651,
+       25474,
+       25802,
+       25026,
+       24399,
+       25307,
+       24595,
+       24552,
+       24604,
+       24989,
+       24802,
+       24114,
+       23997,
+       23976,
+       23754,
+       22668,
+       21300,
+       21577,
+       20871,
+       20848,
+       20280,
+       20534,
+       20092
+      ]
+     },
+     "spin": 0.123,
+     "conscience": 98,
+     "savings": 173,
+     "maxPressure": 2,
+     "minFavour": 35,
+     "sales": 1,
+     "offers": 0.6,
+     "shift": {
+      "order": 9,
+      "state": 18,
+      "none": 2,
+      "market": 1
+     },
+     "moved": 0.15
+    }
+   },
+   "elections": {
+    "10": {
+     "Hearth+Steadfast": 20,
+     "Commonweal+Hearth": 9,
+     "Steadfast+Hearth": 1
+    },
+    "19": {
+     "Hearth": 1
+    },
+    "20": {
+     "Hearth": 11,
+     "Hearth+Steadfast": 17,
+     "Steadfast+Hearth": 1
+    },
+    "29": {
+     "Hearth": 1
+    },
+    "30": {
+     "Hearth+Steadfast": 15,
+     "Hearth": 10,
+     "Steadfast": 1,
+     "Steadfast+Hearth": 2,
+     "Commonweal+Hearth": 1
+    }
+   },
+   "changed": 1.6,
+   "juntas": 0,
+   "finalGovernment": {
+    "the Hearth–Steadfast coalition": 15,
+    "the Hearth government": 11,
+    "the Steadfast government": 1,
+    "the Steadfast–Hearth coalition": 2,
+    "the Commonweal–Hearth coalition": 1
+   }
+  },
+  {
+   "label": "partisan vs straight",
+   "wins": {
+    "readers": {
+     "lantern": 4,
+     "clarion": 26
+    },
+    "cred": {
+     "lantern": 0,
+     "clarion": 30
+    },
+    "line": {
+     "lantern": 26,
+     "clarion": 6
+    },
+    "mix": {
+     "lantern": 21,
+     "clarion": 9
+    }
+   },
+   "seats": {
+    "lantern": {
+     "strategy": "partisan",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 0.87,
+      "curve": [
+       0.716,
+       0.73,
+       0.743,
+       0.762,
+       0.775,
+       0.778,
+       0.783,
+       0.795,
+       0.803,
+       0.803,
+       0.804,
+       0.81,
+       0.815,
+       0.818,
+       0.821,
+       0.824,
+       0.832,
+       0.835,
+       0.837,
+       0.841,
+       0.845,
+       0.848,
+       0.851,
+       0.855,
+       0.859,
+       0.861,
+       0.864,
+       0.868,
+       0.87,
+       0.871
+      ]
+     },
+     "circulation": {
+      "final": 21618,
+      "curve": [
+       21944,
+       22655,
+       23319,
+       23838,
+       24239,
+       23398,
+       24178,
+       24161,
+       24444,
+       24418,
+       24031,
+       24276,
+       24175,
+       24415,
+       24229,
+       23838,
+       24236,
+       24663,
+       24777,
+       24195,
+       24554,
+       24931,
+       24019,
+       22929,
+       22600,
+       22104,
+       21978,
+       21410,
+       21836,
+       21618
+      ]
+     },
+     "spin": 0.085,
+     "conscience": 100,
+     "savings": 207,
+     "maxPressure": 2,
+     "minFavour": 45,
+     "sales": 1.03,
+     "offers": 0.9,
+     "shift": {
+      "order": 9,
+      "state": 5,
+      "market": 15,
+      "none": 1
+     },
+     "moved": 0.138
+    },
+    "clarion": {
+     "strategy": "straight",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 0.99,
+      "curve": [
+       0.721,
+       0.743,
+       0.761,
+       0.78,
+       0.802,
+       0.816,
+       0.829,
+       0.847,
+       0.86,
+       0.871,
+       0.886,
+       0.897,
+       0.909,
+       0.916,
+       0.93,
+       0.939,
+       0.95,
+       0.96,
+       0.964,
+       0.969,
+       0.975,
+       0.98,
+       0.985,
+       0.985,
+       0.989,
+       0.992,
+       0.994,
+       0.995,
+       0.996,
+       0.995
+      ]
+     },
+     "circulation": {
+      "final": 21982,
+      "curve": [
+       23417,
+       24588,
+       24253,
+       24724,
+       25946,
+       25933,
+       26321,
+       25928,
+       26771,
+       27025,
+       26221,
+       26118,
+       27008,
+       27443,
+       27302,
+       26999,
+       27687,
+       26383,
+       26074,
+       25555,
+       25149,
+       25177,
+       24104,
+       23924,
+       23402,
+       22574,
+       21513,
+       21721,
+       21948,
+       21982
+      ]
+     },
+     "spin": 0.006,
+     "conscience": 100,
+     "savings": 173,
+     "maxPressure": 0,
+     "minFavour": 16,
+     "sales": 0.9,
+     "offers": 1.43,
+     "shift": {
+      "order": 9,
+      "state": 5,
+      "market": 15,
+      "none": 1
+     },
+     "moved": 0.138
+    }
+   },
+   "elections": {
+    "10": {
+     "Steadfast+Hearth": 20,
+     "Commonweal+Hearth": 7,
+     "Steadfast+Free Exchange": 1,
+     "Commonweal+Free Exchange": 2
+    },
+    "19": {
+     "Steadfast+Hearth": 1,
+     "Hearth+Steadfast": 1
+    },
+    "20": {
+     "Steadfast+Hearth": 17,
+     "Hearth+Steadfast": 3,
+     "Steadfast": 3,
+     "Commonweal+Hearth": 4,
+     "Steadfast+Free Exchange": 1
+    },
+    "29": {
+     "Steadfast+Hearth": 1,
+     "Hearth": 1
+    },
+    "30": {
+     "Steadfast+Hearth": 14,
+     "Commonweal+Hearth": 4,
+     "Steadfast": 5,
+     "Hearth+Steadfast": 4,
+     "Steadfast+Free Exchange": 1
+    }
+   },
+   "changed": 1.7,
+   "juntas": 0,
+   "finalGovernment": {
+    "the Steadfast–Hearth coalition": 15,
+    "the Commonweal–Hearth coalition": 4,
+    "the Steadfast government": 5,
+    "the Hearth–Steadfast coalition": 4,
+    "the Steadfast–Free Exchange coalition": 1,
+    "the Hearth government": 1
+   }
+  },
+  {
+   "label": "owner vs partisan",
+   "wins": {
+    "readers": {
+     "lantern": 0,
+     "clarion": 30
+    },
+    "cred": {
+     "lantern": 0,
+     "clarion": 30
+    },
+    "line": {
+     "lantern": 13,
+     "clarion": 20
+    },
+    "mix": {
+     "lantern": 2,
+     "clarion": 28
+    }
+   },
+   "seats": {
+    "lantern": {
+     "strategy": "owner",
+     "endings": {
+      "end": 29,
+      "fired": 1
+     },
+     "days": {
+      "mean": 29.9,
+      "min": 28,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 0.13,
+      "curve": [
+       0.682,
+       0.662,
+       0.645,
+       0.621,
+       0.602,
+       0.578,
+       0.553,
+       0.518,
+       0.497,
+       0.468,
+       0.444,
+       0.42,
+       0.401,
+       0.383,
+       0.359,
+       0.334,
+       0.32,
+       0.289,
+       0.267,
+       0.254,
+       0.236,
+       0.221,
+       0.21,
+       0.196,
+       0.187,
+       0.173,
+       0.163,
+       0.157,
+       0.139,
+       0.128
+      ]
+     },
+     "circulation": {
+      "final": 12828,
+      "curve": [
+       21875,
+       22347,
+       22693,
+       22583,
+       22892,
+       22904,
+       22559,
+       22183,
+       21748,
+       21320,
+       20957,
+       20454,
+       20271,
+       19703,
+       19418,
+       19031,
+       19023,
+       18671,
+       18182,
+       17755,
+       17430,
+       16451,
+       16121,
+       15493,
+       14602,
+       13665,
+       13413,
+       13141,
+       12658,
+       12788
+      ]
+     },
+     "spin": 0.251,
+     "conscience": 1,
+     "savings": 189,
+     "maxPressure": 10,
+     "minFavour": 41,
+     "sales": 1.17,
+     "offers": 0.3,
+     "shift": {
+      "market": 10,
+      "none": 4,
+      "order": 11,
+      "state": 5
+     },
+     "moved": 0.127
+    },
+    "clarion": {
+     "strategy": "partisan",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 0.83,
+      "curve": [
+       0.698,
+       0.695,
+       0.693,
+       0.689,
+       0.69,
+       0.687,
+       0.69,
+       0.685,
+       0.688,
+       0.69,
+       0.701,
+       0.707,
+       0.716,
+       0.725,
+       0.729,
+       0.737,
+       0.745,
+       0.753,
+       0.754,
+       0.762,
+       0.771,
+       0.777,
+       0.783,
+       0.791,
+       0.796,
+       0.803,
+       0.81,
+       0.814,
+       0.821,
+       0.826
+      ]
+     },
+     "circulation": {
+      "final": 21536,
+      "curve": [
+       23643,
+       24441,
+       24739,
+       24885,
+       26199,
+       26717,
+       25326,
+       24635,
+       25213,
+       25577,
+       25137,
+       24865,
+       25596,
+       25288,
+       24572,
+       24069,
+       24368,
+       24897,
+       24632,
+       24548,
+       25247,
+       24722,
+       24070,
+       23135,
+       22352,
+       22015,
+       21233,
+       20765,
+       21084,
+       21536
+      ]
+     },
+     "spin": 0.108,
+     "conscience": 100,
+     "savings": 199,
+     "maxPressure": 2,
+     "minFavour": 35,
+     "sales": 1.07,
+     "offers": 0.9,
+     "shift": {
+      "market": 10,
+      "none": 4,
+      "order": 11,
+      "state": 5
+     },
+     "moved": 0.127
+    }
+   },
+   "elections": {
+    "10": {
+     "Steadfast+Hearth": 9,
+     "Hearth+Steadfast": 18,
+     "Commonweal+Hearth": 3
+    },
+    "20": {
+     "Steadfast+Hearth": 8,
+     "Hearth+Steadfast": 14,
+     "Steadfast": 3,
+     "Commonweal+Hearth": 3,
+     "Hearth": 2
+    },
+    "30": {
+     "Steadfast+Hearth": 9,
+     "Commonweal+Hearth": 3,
+     "Steadfast": 4,
+     "Hearth+Steadfast": 8,
+     "Hearth": 5,
+     "Steadfast+Free Exchange": 1
+    }
+   },
+   "changed": 1.8,
+   "juntas": 0,
+   "finalGovernment": {
+    "the Steadfast–Hearth coalition": 9,
+    "the Commonweal–Hearth coalition": 3,
+    "the Steadfast government": 4,
+    "the Hearth–Steadfast coalition": 8,
+    "the Hearth government": 5,
+    "the Steadfast–Free Exchange coalition": 1
+   }
+  },
+  {
+   "label": "partisan vs owner",
+   "wins": {
+    "readers": {
+     "lantern": 30,
+     "clarion": 0
+    },
+    "cred": {
+     "lantern": 30,
+     "clarion": 0
+    },
+    "line": {
+     "lantern": 22,
+     "clarion": 9
+    },
+    "mix": {
+     "lantern": 30,
+     "clarion": 0
+    }
+   },
+   "seats": {
+    "lantern": {
+     "strategy": "partisan",
+     "endings": {
+      "end": 30
+     },
+     "days": {
+      "mean": 30,
+      "min": 30,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       30
+      ]
+     },
+     "cred": {
+      "final": 0.89,
+      "curve": [
+       0.718,
+       0.729,
+       0.741,
+       0.757,
+       0.771,
+       0.78,
+       0.784,
+       0.793,
+       0.8,
+       0.804,
+       0.811,
+       0.817,
+       0.818,
+       0.823,
+       0.827,
+       0.835,
+       0.844,
+       0.847,
+       0.851,
+       0.857,
+       0.861,
+       0.86,
+       0.865,
+       0.868,
+       0.872,
+       0.876,
+       0.88,
+       0.882,
+       0.887,
+       0.891
+      ]
+     },
+     "circulation": {
+      "final": 21401,
+      "curve": [
+       21466,
+       22498,
+       22958,
+       23524,
+       24159,
+       24081,
+       23962,
+       23562,
+       24587,
+       25234,
+       25309,
+       25575,
+       25925,
+       25589,
+       25547,
+       25282,
+       24629,
+       24535,
+       24410,
+       24297,
+       24695,
+       24308,
+       23889,
+       23413,
+       22778,
+       22477,
+       21932,
+       21813,
+       21602,
+       21401
+      ]
+     },
+     "spin": 0.077,
+     "conscience": 100,
+     "savings": 202,
+     "maxPressure": 2,
+     "minFavour": 39,
+     "sales": 1,
+     "offers": 0.6,
+     "shift": {
+      "order": 10,
+      "none": 6,
+      "market": 9,
+      "state": 5
+     },
+     "moved": 0.114
+    },
+    "clarion": {
+     "strategy": "owner",
+     "endings": {
+      "end": 27,
+      "fired": 3
+     },
+     "days": {
+      "mean": 29.6,
+      "min": 23,
+      "max": 30,
+      "histogram": [
+       0,
+       0,
+       0,
+       0,
+       1,
+       29
+      ]
+     },
+     "cred": {
+      "final": 0.04,
+      "curve": [
+       0.673,
+       0.635,
+       0.602,
+       0.564,
+       0.535,
+       0.495,
+       0.455,
+       0.43,
+       0.41,
+       0.372,
+       0.335,
+       0.303,
+       0.272,
+       0.236,
+       0.213,
+       0.185,
+       0.169,
+       0.15,
+       0.131,
+       0.116,
+       0.102,
+       0.088,
+       0.078,
+       0.063,
+       0.055,
+       0.053,
+       0.044,
+       0.038,
+       0.032,
+       0.029
+      ]
+     },
+     "circulation": {
+      "final": 12276,
+      "curve": [
+       23626,
+       24420,
+       24570,
+       23917,
+       24535,
+       24273,
+       23387,
+       22234,
+       22516,
+       22391,
+       21340,
+       20663,
+       20998,
+       20146,
+       19210,
+       18465,
+       18899,
+       18077,
+       17371,
+       16281,
+       16351,
+       15612,
+       14715,
+       13630,
+       13925,
+       13461,
+       12359,
+       12082,
+       12287,
+       11870
+      ]
+     },
+     "spin": 0.278,
+     "conscience": 0,
+     "savings": 168,
+     "maxPressure": 18,
+     "minFavour": 30,
+     "sales": 1.27,
+     "offers": 0.1,
+     "shift": {
+      "order": 10,
+      "none": 6,
+      "market": 9,
+      "state": 5
+     },
+     "moved": 0.114
+    }
+   },
+   "elections": {
+    "10": {
+     "Hearth+Steadfast": 26,
+     "Steadfast+Hearth": 3,
+     "Commonweal+Hearth": 1
+    },
+    "20": {
+     "Hearth+Steadfast": 17,
+     "Steadfast+Hearth": 13
+    },
+    "30": {
+     "Hearth+Steadfast": 8,
+     "Commonweal+Hearth": 3,
+     "Steadfast": 6,
+     "Steadfast+Hearth": 10,
+     "Hearth": 2,
+     "Commonweal": 1
+    }
+   },
+   "changed": 2.1,
+   "juntas": 0,
+   "finalGovernment": {
+    "the Hearth–Steadfast coalition": 8,
+    "the Commonweal–Hearth coalition": 3,
+    "the Steadfast government": 6,
+    "the Steadfast–Hearth coalition": 10,
+    "the Hearth government": 2,
+    "the Commonweal government": 1
+   }
+  }
+ ]
+}

@@ -45,7 +45,7 @@ The live wire comes from the player's own [OpenRouter](https://openrouter.ai) ac
 
 ## Not only newspapers
 
-The engine knows nothing of print, money or a modern state: what things are called is in the world's `[words]`, the edition's format is its slots, and the owner and the government are roles. The example in [`examples/carrowmere`](examples/carrowmere/game.toml) is a bard and a town crier shaping a fantasy city's gossip, between their patrons and the Duke's council, on the same rules. The flagship is [Column Inches](column-inches.html), a morning paper in a small, argumentative, fictional republic. Several outlets can play in one country: see [Multiplayer](multiplayer.html).
+The engine knows nothing of print, money or a modern state: what things are called is in the world's `[words]`, the edition's format is its slots, and the owner and the government are roles. The example in [`examples/carrowmere`](examples/carrowmere/game.toml) is a bard and a town crier shaping a fantasy city's gossip, between their patrons and the Duke's council, on the same rules. The flagship is [Column Inches](column-inches.html), a morning paper in a small, argumentative, fictional republic. Several outlets play in one country, on one device or online, each sending a reporter out into its regions every morning (the bard sends an apprentice into the districts): see [Multiplayer](multiplayer.html).
 
 ## Using the engine
 

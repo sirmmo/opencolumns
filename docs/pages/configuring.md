@@ -94,6 +94,8 @@ population = { dockworkers = 8, students = 2, shopkeepers = 3, pensioners = 3, o
 
 `[market] mode` says what regions do. `"national"` (the default) is one market for the whole country: regions only say where readers live (sales by region are apportioned by population). `"regional"` makes each region a market: its readers have their own opinions and moods, and an outlet sells only where it is distributed.
 
+A map of the country, for an interface: each region's `outline` (as `[x, y]` points, an SVG path, or a GeoJSON Polygon, in the 0-100 space of `at`), and, if the regions' outlines do not make the coast by themselves, `[country] coast = [[x, y], ...]` (Column Inches' map of Ardesca draws its coast from it and clips the regions to it).
+
 ### [[party]], [junta], [[owner]], [[paper]]
 
 ```toml
@@ -122,9 +124,11 @@ id = "lantern"
 name = "The Lantern"
 owner = "pell"
 motto = "A light on Port Selden since 1871"
-home = "port-selden"                 # its GlassBox unit stands here
-regions = ["*"]                      # where it is sold (a regional market)
+home = "port-selden"                 # where it is printed: its GlassBox unit stands here
+regions = ["port-selden", "saltreach", "hallow-vale", "oldwater", "the-marrows"]   # where it is sold
 ```
+
+An outlet is printed in its `home` region and sold in its `regions` (`["*"]`: everywhere). In a regional market it finds readers only there, and where several outlets are sold the readers who would take them all are shared out (`[market] saturation`). Its home region is the one it always knows (see reporters, below), and its local stories may come on its wire (`[wire] local = "home"`).
 
 ### [[slot]]: the edition's format
 
@@ -143,9 +147,70 @@ lead = true
 - `[flags]`: flags events set for a number of days, which stories may need; a text, or `{ text, scope = "outlet" }` for one that belongs to an outlet (like `sold`). The engine's own: <!-- flags -->
 - `[phrases]`: how the government is named (`government = "the {party} government"`, `coalition = "the {parties} coalition"`, `joiner`, `pmTitle = "Prime Minister"`, `juntaTitle = "General"`).
 - `[placeholders]`: what `{pm}`, `{gov}`, `{opp}`, `{paper}`, `{owner}` mean, for the model.
-- `[start] papers = ["lantern"]`: the outlets with an editor at the start (one per player).
+- `[start] papers = ["lantern"]`: the outlets with an editor at the start of a one-outlet game. `playable = [...]` the outlets people may play together (default: all), `most = 4` how many at once (keep one spare if offers and hires should have somewhere to go: an editor is never hired by, or offered, an outlet someone else plays, and an outlet is never sold to an owner of another outlet in play).
 - `[relay]`: the model's prompts in the game's voice (see [The LLM wire](llm-wire.html)).
 - `[content]`: `stories = [files]`, `events`, `lines`, `endings`.
+
+### Reporters, local stories and leaks
+
+Every morning, before the edition, an editor may send a reporter to a region (`engine.send(st, seat, region)`, a command). The trip comes back at once with that region's story of the day, on the outlet's wire as an **exclusive**: the same story for every reporter who went there that day (then it is **shared**, and sells less), drawn from the archive's local stories (stories with `when.regions`) by a draw of its own, so a trip never moves the game's generator; or a live one (`send(..., { story })`, which the log keeps). The trip also refreshes what the outlet knows of the region (`engine.knowledge(st, seat)`): each reader group living there with its position and mood, GlassBox's `Unrest` and `Interest.<topic>` there, and the outlets sold there with their sales in it and their last lead. Knowledge is dated; the home region is always current.
+
+```toml
+[reporters]
+per_day = 1          # reporters a morning (0: none)
+exclusive = 0.4      # an exclusive's interest x (1 + this) wherever the outlet is read...
+local = 1            # ...and x (1 + this) more in its region
+shared = 0.4         # two reporters, one region: this share of those bonuses
+fresh = 1            # knowledge this many days old is current; older is shown with its age
+
+[wire]
+local = "reporter"   # local stories on the daily wire: "sold" (default), "home" or "reporter"
+```
+
+A world's own stories decide what a reporter can bring back from each region: give each region a few local stories (`"when": { "regions": ["kessick"] }`). Column Inches has five a region; Carrowmere one or two a district.
+
+**Sources.** When a reporter arrives, the world's `on reporter` events run for that outlet, with the region as their place (so `if map Unrest greater 2` tests it there). One may `do leak <event> <chance it is false>`: a source offers another of the region's stories, nobody else's, as a choice for the morning (`for leak` decisions, answered with `engine.decide(st, seat, decision)`; unanswered, it walks away when the page goes to press). A decision's `do take` puts the leak on the wire; its other effects are its price (`do savings add -15`, `do conscience add -5`). A leak printed that was false is found out that night: the world's `on exposed` events run for the outlet (`do cred add -0.07`, `do raise leak-exposed`), and its front page shows it.
+
+```text
+event source-leak
+    on reporter
+    if noPending
+    chance $leak_chance
+    do leak source-leak $leak_false
+end
+
+decision pay-source
+    for leak
+    label Pay the source $leak_price crowns
+    do savings add -$leak_price
+    do take
+    weight 1
+end
+
+decision refuse-source
+    for leak
+    label Leave it
+    default
+end
+
+event leak-exposed
+    on exposed
+    do cred add -$leak_false_cred
+    do raise leak-exposed
+end
+```
+
+The texts of `on reporter` and `on exposed` events may use `{region}` (and `{headline}`, the false leak's).
+
+### Scores: [scoring]
+
+Playing together, `engine.standings(st, scoring)` ranks the outlets by `"readers"` (copies sold over the whole game: survival counts), `"cred"` (mean credibility, times the share of the game survived), `"line"` (how far the country's mean opinion came toward the owner's line: 0.5 for not at all, 1 for `line_range` nearer, 0 for as much further; times the same share) or `"mix"`:
+
+```toml
+[scoring]
+mix = [1, 1, 1]      # readers (against the best outlet's), credibility, the line
+line_range = 0.25
+```
 
 ### GlassBox: [[map]], [[resource]], [[unit]]
 
@@ -181,7 +246,7 @@ max = $events_per_night
 
 ```text
 event owner-final                  # its name; also its text in events.json, by default
-    phase owner                    # or: on expire <flag>
+    phase owner                    # or: on expire <flag>, on reporter, on exposed
     scope outlet                   # outlet (each one), country (once), place (each region)
     group owner                    # in a group, only the first event that fires (per outlet)
     once                           # at most once a game
@@ -205,7 +270,7 @@ Conditions are tested in the order written and stop at the first that fails, so 
 
 <!-- quantities -->
 
-And: `govLine <axis> <cmp> n` (the government's line), `ownerLine <axis> <cmp> n`, `mean <axis> <cmp> n` (the country's mean opinion), `flag F`, `noFlag F`, `anyFlag F G …`, `gov is|not single|coalition|junta`, `pending [kind]`, `noPending`, `stepUp` (pressure has crossed the government's next step, and it goes that far), `stepDown`, `overCap`, `outlet is <id>`, `map M <cmp> n` (at the place, or the outlet's home region), `global R <cmp> n` (in the outlet's account), `chance p`.
+And: `govLine <axis> <cmp> n` (the government's line), `ownerLine <axis> <cmp> n`, `mean <axis> <cmp> n` (the country's mean opinion), `flag F`, `noFlag F`, `anyFlag F G …`, `gov is|not single|coalition|junta`, `pending [kind]`, `noPending`, `stepUp` (pressure has crossed the government's next step, and it goes that far), `stepDown`, `overCap`, `outlet is <id>`, `map M <cmp> n` (at the place: a region, the reporter's region for `on reporter`, or the outlet's home region), `global R <cmp> n` (in the outlet's account), `chance p`.
 
 ### Effects (`do …`)
 
@@ -228,7 +293,9 @@ And: `govLine <axis> <cmp> n` (the government's line), `ownerLine <axis> <cmp> n
 | `hire <favour>` | a rival outlet takes the editor on |
 | `sell <favour>` | the outlet is sold to one of `buyers` |
 | `offer <event>` | a rival offers a job: the event, with the decisions `for offer` as choices |
-| `join <favour>` | (in a decision) the editor moves to the offering outlet |
+| `join <favour>` | (in a decision) the editor moves to the offering outlet (if nobody else edits it by then) |
+| `leak <event> <p>` | (`on reporter`) a source in the region offers one of its stories, false with chance p: the event, with the decisions `for leak` as choices |
+| `take` | (in a `for leak` decision) the leaked story goes on today's wire |
 | `skip <phase …>` | the rest of these phases are skipped tonight |
 | `map M add\|mul\|set n [radius r]` | a GlassBox map at the place: `add` spreads as n / (1 + steps) |
 | `global R add\|mul\|set n` | a resource in the outlet's account |

@@ -48,11 +48,12 @@ The end of the same game, as logged:
 node tools/simulate.mjs game --games 40                       # the built-in strategies
 node tools/simulate.mjs game --strategies straight,owner --set reach_rate=0.5
 node tools/simulate.mjs game --papers lantern,clarion --match straight:opposition   # hot seat
+node tools/simulate.mjs game --papers lantern,clarion,courier --reporters --match partisan:balanced:straight
 node tools/simulate.mjs game --custom my-strategies.mjs --out summary.json
 node tools/simulate.mjs game --list                            # what the strategies do
 ```
 
-**Built-in strategies** (Column Inches' balance tool's, made generic): `straight` (the least spun slant of every story), `owner` (nearest the owner's line), `government` (flatter it), `opposition` (attack it), `critic` (attack it, near the owner's line), `balanced` (near the owner, little spin, careful when the ministry is angry), `random`, and `toward-<end>` for each end of each axis (`toward-order`, `toward-state`…). A custom strategy is a module whose default export is a list of `{ name, score(ctx, story, slant) }` or `{ name, layout(ctx) }`; `ctx` has the engine, the state, the outlet's view, a seeded `rng`, `lean(slant)` and `dist(a, b)`; `choose(ctx)` answers offers (default: the engine's best decision by weight).
+**Built-in strategies** (Column Inches' balance tool's, made generic): `straight` (the least spun slant of every story), `owner` (nearest the owner's line), `government` (flatter it), `opposition` (attack it), `critic` (attack it, near the owner's line), `balanced` (near the owner, little spin, careful when the ministry is angry), `partisan` (framed, not lied: the slant nearest the owner's line among those spun 0.3 at most, careful with the ministry), `random`, and `toward-<end>` for each end of each axis (`toward-order`, `toward-state`…). Every strategy puts a reporter's exclusive (or a leak) first. `--reporters` has every outlet send its reporter each morning and answer sources, as a computer outlet does; with several outlets the summary says how often each comes first by each scoring (readers / credibility / line / mix). A custom strategy is a module whose default export is a list of `{ name, score(ctx, story, slant) }` or `{ name, layout(ctx) }`; `ctx` has the engine, the state, the outlet's view, a seeded `rng`, `lean(slant)` and `dist(a, b)`; `choose(ctx)` answers offers (default: the engine's best decision by weight).
 
 ```js
 // my-strategies.mjs
@@ -75,13 +76,30 @@ The same world with `--set model=regional`: eight markets, opinion as GlassBox m
 
 <!-- sim:columninches-regional -->
 
-Endings, elections and how far opinion moves keep their shape: the world stays recognisably Column Inches. Circulation is about a third lower, though, with the same numbers in the formulas: the regional model would need its own tuning (with this simulator) before it could become the default.
+Endings, elections and how far opinion moves keep their shape: the world stays recognisably Column Inches. Circulation is about a third lower, though: the Lantern is sold in five of the eight regions (as when playing together), and each region's readers are its own. One paper alone is not what the regional model is for; papers together are (below).
 
-### Two papers, one country
+### Papers together: two, three, four
 
-Hot seat in the regional model: the Lantern and the Clarion (sold in Kessick, Port Selden, Oldwater and Saltreach) compete for the same readers, each with a strategy.
+Column Inches played together: the regional model, each paper in its own regions (the Lantern from Port Selden, the Clarion from Kessick, the Courier from Lisle, the Ledger from Fennick; each sold in four or five regions, all of them in Port Selden), every paper sending its reporter each morning. Each match is played with the strategies in turn on every paper, 30 games each, so a paper's market and a strategy's worth can be told apart.
 
-<!-- sim:columninches-hotseat -->
+Two papers:
+
+<!-- sim:columninches-two -->
+
+Three:
+
+<!-- sim:columninches-three -->
+
+Four (and four papers all `balanced`, to compare the papers themselves):
+
+<!-- sim:columninches-four -->
+
+What it shows, and how it was tuned:
+
+- **No strategy runs away.** Each scoring favours a different way to edit: `straight` reporting wins *most believed* and, mostly, *most readers*; `partisan` framing wins *the country nearest the owner's line* (it moves opinion, where straight reporting moves nobody); the *mix*, the default, splits between `partisan`, `balanced` and `straight` (about evenly, three ways or four). Lying (`owner`, which spins hard toward the owner) loses credibility and with it readers and influence, and comes first in nothing but the occasional line: the game's point, kept. These three honest-to-partisan strategies are what computer outlets play.
+- **The papers are close.** With the same strategy on all four, each paper comes first in the mix 7 to 10 times in 30, and sells within about 5% of the others (the Courier, with Lisle and Fennick nearly to itself, leads slightly on readers). The distributions were set by this: at first the Courier, sold in the five regions with the most households, won 21 of 24 games on readers.
+- **Reporters matter, a little.** Sending a reporter every day adds 2-5% to a paper's copies; with an exclusive's bonus at 0.4 nationally and 1 more in its region. Trips do not decide games; they are worth taking.
+- **Computer outlets are opponents.** Survival is near certain for every strategy but `owner` (fired in 1-3 games of 30), elections still swing (one or two governments change a game), and nobody runs away with the readers.
 
 ## Exact replay
 

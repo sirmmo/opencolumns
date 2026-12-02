@@ -28,8 +28,14 @@ and a whole country of readers, region by region. Nothing is copied from it: pla
   PKCE in a popup, the key kept in the tab's memory), else from a relay a game hosts with its own
   key, else from the archive; the same prompts, schema and checks on every path.
 - **Pure and seeded.** The state is JSON, all randomness comes from a generator kept in it, and a
-  game replays exactly from its seed and its log. Several outlets can play in one country, each
-  with its own command stream, resolved together each day: the basis for multiplayer.
+  game replays exactly from its seed and its log.
+- **Played together.** Several outlets in one country, each printed in its home region and sold in
+  its own, each a person's or the computer's, resolved together each day; on one device, or online
+  through Lilienstern's lockstep room server, with the host's live wire shared through the relay's
+  story store. Scores by readers, credibility, the owner's line or a mix.
+- **A country to explore.** Each morning an outlet may send a reporter to a region: an exclusive
+  local story, what the region looks like now (shown with its age later), and sometimes a source
+  with a leak, at a price and a risk.
 - **Setting-neutral.** Outlets, editions, owners and governments are what a world calls them: the
   example in `examples/carrowmere` is a bard and a town crier in a fantasy city.
 
@@ -37,9 +43,9 @@ and a whole country of readers, region by region. Nothing is copied from it: pla
 
 | | |
 |---|---|
-| `src/` | the engine: `index.js` (`createEngine`), `engine.js` (the rules), `game.js` (loading a game folder), `script.js` (event and decision blocks), `glassbox.js` (GlassBox, ported), `story.js`, `text.js`, `rng.js`, `toml.js`, `params.js`, `defaults.js` (every built-in rule, with Column Inches' numbers as defaults), `simulate.js`, `generate.js` (prompts, schema, repair: shared by browser and relay), `prompts.js`, `wire.js` (the game's wire client), `openrouter.js` (the player's own key), `node.js` and `browser.js` (loaders) |
+| `src/` | the engine: `index.js` (`createEngine`), `engine.js` (the rules), `table.js` (a game played together: hot seat or a lockstep room), `game.js` (loading a game folder), `script.js` (event and decision blocks), `glassbox.js` (GlassBox, ported), `story.js`, `text.js`, `rng.js`, `toml.js`, `params.js`, `defaults.js` (every built-in rule, with Column Inches' numbers as defaults), `simulate.js`, `generate.js` (prompts, schema, repair: shared by browser and relay), `prompts.js`, `wire.js` (the game's wire client), `openrouter.js` (the player's own key), `node.js` and `browser.js` (loaders) |
 | `web/openrouter-callback.html` | the page OpenRouter sends the sign-in popup back to |
-| `relay/` | the optional relay server (Node 22, `openai`), its Dockerfile, its tests and the mock of OpenRouter |
+| `relay/` | the optional relay server (Node 22, `openai`): the wire with a game's key, and the story store for online games (it runs without a key, as a store only); its Dockerfile, its tests and the mock of OpenRouter |
 | `tools/` | `simulate.mjs`, `check.mjs`, `glassbox-conformance/` (the crate itself, for the port's tests) |
 | `examples/carrowmere/` | an example game: a town crier and a bard |
 | `docs/` | the documentation site (`node build.mjs`), published by `.github/workflows/pages.yml` |
